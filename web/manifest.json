@@ -1,0 +1,11 @@
+{
+    "name": "Hotel Admin",
+    "short_name": "HotelAdmin",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#13141A",
+    "theme_color": "#1A56DB",
+    "description": "Hotel Booking Admin Dashboard",
+    "orientation": "landscape",
+    "icons": []
+}
