@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/services/injection_container.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_constants.dart';
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../bookings/domain/entities/booking.dart';
 import '../cubit/dashboard_cubit.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -51,13 +53,30 @@ class _DashboardView extends StatelessWidget {
                   );
                 }
                 if (state is DashboardLoaded) {
-                  return _StatsGrid(state: state);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _StatsGrid(state: state),
+                      SizedBox(height: 28.h),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                              flex: 3,
+                              child: _RecentBookingsSection(
+                                  bookings: state.recentBookings)),
+                          SizedBox(width: 16.w),
+                          Expanded(
+                              flex: 2,
+                              child: _QuickActionsSection()),
+                        ],
+                      ),
+                    ],
+                  );
                 }
                 return const SizedBox.shrink();
               },
             ),
-            SizedBox(height: 28.h),
-            _QuickActionsSection(),
           ],
         ),
       ),
@@ -72,15 +91,47 @@ class _StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
-      final crossAxisCount = constraints.maxWidth > 900 ? 3 : 2;
+      final cols = constraints.maxWidth > 1100
+          ? 4
+          : constraints.maxWidth > 700
+              ? 3
+              : 2;
       return GridView.count(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: crossAxisCount,
+        crossAxisCount: cols,
         crossAxisSpacing: 16.w,
         mainAxisSpacing: 16.h,
         childAspectRatio: 1.8,
         children: [
+          StatCard(
+            label: 'Total Revenue',
+            value: '\$${(state.totalRevenue / 1000).toStringAsFixed(1)}k',
+            icon: Icons.attach_money_rounded,
+            color: AppTheme.accent,
+            subtitle: 'From all bookings',
+          ),
+          StatCard(
+            label: 'Total Bookings',
+            value: state.bookingsCount.toString(),
+            icon: Icons.calendar_month_rounded,
+            color: AppTheme.primary,
+            subtitle: 'All time reservations',
+          ),
+          StatCard(
+            label: 'Active Bookings',
+            value: state.activeBookings.toString(),
+            icon: Icons.check_circle_outline_rounded,
+            color: AppTheme.accent,
+            subtitle: 'Confirmed status',
+          ),
+          StatCard(
+            label: 'Total Users',
+            value: state.usersCount.toString(),
+            icon: Icons.people_rounded,
+            color: AppTheme.warning,
+            subtitle: 'Registered accounts',
+          ),
           StatCard(
             label: 'Total Cities',
             value: state.citiesCount.toString(),
@@ -108,91 +159,232 @@ class _StatsGrid extends StatelessWidget {
   }
 }
 
-class _QuickActionsSection extends StatelessWidget {
+class _RecentBookingsSection extends StatelessWidget {
+  final List<Booking> bookings;
+  const _RecentBookingsSection({required this.bookings});
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Quick Actions',
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w600,
+    return SectionContainer(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Row(
+              children: [
+                Text('Recent Bookings',
+                    style: TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600)),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => context.go(AppConstants.bookingsRoute),
+                  child: Text('View all →',
+                      style: TextStyle(
+                          color: AppTheme.primary, fontSize: 12.sp)),
+                ),
+              ],
+            ),
           ),
-        ),
-        SizedBox(height: 16.h),
-        LayoutBuilder(builder: (context, constraints) {
-          return GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: constraints.maxWidth > 700 ? 3 : 2,
-            crossAxisSpacing: 12.w,
-            mainAxisSpacing: 12.h,
-            childAspectRatio: 2.5,
-            children: [
-              _QuickActionCard(
-                label: 'Manage Cities',
-                icon: Icons.location_city_rounded,
-                color: AppTheme.primary,
-                onTap: () => context.go(AppConstants.citiesRoute),
+          const Divider(height: 1, color: AppTheme.cardBorder),
+          if (bookings.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(
+                child: Text('No bookings yet',
+                    style: TextStyle(color: AppTheme.textMuted)),
               ),
-              _QuickActionCard(
-                label: 'Manage Hotels',
-                icon: Icons.hotel_rounded,
-                color: AppTheme.accent,
-                onTap: () => context.go(AppConstants.hotelsRoute),
-              ),
-              _QuickActionCard(
-                label: 'Manage Rooms',
-                icon: Icons.bed_rounded,
-                color: AppTheme.warning,
-                onTap: () => context.go(AppConstants.roomsRoute),
-              ),
-            ],
-          );
-        }),
-      ],
+            )
+          else
+            ...bookings.map((b) => _RecentBookingRow(booking: b)),
+        ],
+      ),
     );
   }
 }
 
-class _QuickActionCard extends StatelessWidget {
+class _RecentBookingRow extends StatelessWidget {
+  final Booking booking;
+  const _RecentBookingRow({required this.booking});
+
+  @override
+  Widget build(BuildContext context) {
+    final fmt = DateFormat('dd MMM');
+    Color statusColor;
+    switch (booking.status) {
+      case 'confirmed':
+        statusColor = AppTheme.accent;
+        break;
+      case 'cancelled':
+        statusColor = AppTheme.error;
+        break;
+      default:
+        statusColor = AppTheme.warning;
+    }
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppTheme.divider)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32.w,
+            height: 32.w,
+            decoration: BoxDecoration(
+              color: AppTheme.primary.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: Center(
+              child: Text(
+                (booking.userName ?? 'U')[0].toUpperCase(),
+                style: TextStyle(
+                    color: AppTheme.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.sp),
+              ),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  booking.userName ?? booking.userId.substring(0, 8),
+                  style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  booking.hotelName,
+                  style: TextStyle(
+                      color: AppTheme.textSecondary, fontSize: 11.sp),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Text(
+            '\$${booking.totalAmount.toStringAsFixed(0)}',
+            style: TextStyle(
+                color: AppTheme.textPrimary,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600),
+          ),
+          SizedBox(width: 12.w),
+          Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: statusColor.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              booking.status[0].toUpperCase() + booking.status.substring(1),
+              style: TextStyle(
+                  color: statusColor,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Text(fmt.format(booking.createdAt),
+              style: TextStyle(
+                  color: AppTheme.textMuted, fontSize: 11.sp)),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickActionsSection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SectionContainer(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Text('Quick Actions',
+                style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600)),
+          ),
+          const Divider(height: 1, color: AppTheme.cardBorder),
+          ...[
+            _QuickItem(
+                label: 'Manage Users',
+                icon: Icons.people_rounded,
+                color: AppTheme.warning,
+                route: AppConstants.usersRoute),
+            _QuickItem(
+                label: 'View Bookings',
+                icon: Icons.calendar_month_rounded,
+                color: AppTheme.primary,
+                route: AppConstants.bookingsRoute),
+            _QuickItem(
+                label: 'Manage Cities',
+                icon: Icons.location_city_rounded,
+                color: AppTheme.primary,
+                route: AppConstants.citiesRoute),
+            _QuickItem(
+                label: 'Manage Hotels',
+                icon: Icons.hotel_rounded,
+                color: AppTheme.accent,
+                route: AppConstants.hotelsRoute),
+            _QuickItem(
+                label: 'Manage Rooms',
+                icon: Icons.bed_rounded,
+                color: AppTheme.warning,
+                route: AppConstants.roomsRoute),
+          ].map((item) => item),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickItem extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
-  final VoidCallback onTap;
+  final String route;
 
-  const _QuickActionCard({
+  const _QuickItem({
     required this.label,
     required this.icon,
     required this.color,
-    required this.onTap,
+    required this.route,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      onTap: () => context.go(route),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-        decoration: BoxDecoration(
-          color: AppTheme.card,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.cardBorder),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 13.h),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppTheme.divider)),
         ),
         child: Row(
           children: [
             Container(
-              width: 36.w,
-              height: 36.w,
+              width: 32.w,
+              height: 32.w,
               decoration: BoxDecoration(
                 color: color.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: color, size: 18.sp),
+              child: Icon(icon, color: color, size: 16.sp),
             ),
             SizedBox(width: 12.w),
             Text(label,
@@ -202,7 +394,7 @@ class _QuickActionCard extends StatelessWidget {
                     fontWeight: FontWeight.w500)),
             const Spacer(),
             Icon(Icons.arrow_forward_ios_rounded,
-                color: AppTheme.textMuted, size: 12.sp),
+                color: AppTheme.textMuted, size: 11.sp),
           ],
         ),
       ),

@@ -21,6 +21,16 @@ import '../../features/rooms/data/repositories/rooms_repository_impl.dart';
 import '../../features/rooms/domain/repositories/rooms_repository.dart';
 import '../../features/rooms/domain/usecases/get_rooms_usecase.dart';
 import '../../features/rooms/presentation/cubit/rooms_cubit.dart';
+import '../../features/users/data/datasources/users_remote_datasource.dart';
+import '../../features/users/data/repositories/users_repository_impl.dart';
+import '../../features/users/domain/repositories/users_repository.dart';
+import '../../features/users/domain/usecases/users_usecases.dart';
+import '../../features/users/presentation/cubit/users_cubit.dart';
+import '../../features/bookings/data/datasources/bookings_remote_datasource.dart';
+import '../../features/bookings/data/repositories/bookings_repository_impl.dart';
+import '../../features/bookings/domain/repositories/bookings_repository.dart';
+import '../../features/bookings/domain/usecases/bookings_usecases.dart';
+import '../../features/bookings/presentation/cubit/bookings_cubit.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 
 final sl = GetIt.instance;
@@ -32,8 +42,7 @@ void setupDependencies() {
   // Auth
   sl.registerLazySingleton<AuthRemoteDatasource>(
       () => AuthRemoteDatasourceImpl());
-  sl.registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryImpl(sl()));
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
   sl.registerLazySingleton(() => SignInUseCase(sl()));
   sl.registerLazySingleton(() => SignOutUseCase(sl()));
   sl.registerFactory(
@@ -87,10 +96,36 @@ void setupDependencies() {
         deleteRoomUseCase: sl(),
       ));
 
+  // Users
+  sl.registerLazySingleton<UsersRemoteDatasource>(
+      () => UsersRemoteDatasourceImpl());
+  sl.registerLazySingleton<UsersRepository>(
+      () => UsersRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => GetUsersUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteUserUseCase(sl()));
+  sl.registerFactory(() => UsersCubit(
+        getUsersUseCase: sl(),
+        deleteUserUseCase: sl(),
+      ));
+
+  // Bookings
+  sl.registerLazySingleton<BookingsRemoteDatasource>(
+      () => BookingsRemoteDatasourceImpl());
+  sl.registerLazySingleton<BookingsRepository>(
+      () => BookingsRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => GetBookingsUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteBookingUseCase(sl()));
+  sl.registerFactory(() => BookingsCubit(
+        getBookingsUseCase: sl(),
+        deleteBookingUseCase: sl(),
+      ));
+
   // Dashboard
   sl.registerFactory(() => DashboardCubit(
         getCitiesUseCase: sl(),
         getHotelsUseCase: sl(),
         getRoomsUseCase: sl(),
+        getUsersUseCase: sl(),
+        getBookingsUseCase: sl(),
       ));
 }

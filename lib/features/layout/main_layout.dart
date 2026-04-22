@@ -44,11 +44,24 @@ class _Sidebar extends StatelessWidget {
       label: 'Dashboard',
       icon: Icons.dashboard_rounded,
       route: AppConstants.dashboardRoute,
+      section: 'OVERVIEW',
+    ),
+    _NavItem(
+      label: 'Users',
+      icon: Icons.people_rounded,
+      route: AppConstants.usersRoute,
+      section: 'MANAGE',
+    ),
+    _NavItem(
+      label: 'Bookings',
+      icon: Icons.calendar_month_rounded,
+      route: AppConstants.bookingsRoute,
     ),
     _NavItem(
       label: 'Cities',
       icon: Icons.location_city_rounded,
       route: AppConstants.citiesRoute,
+      section: 'PROPERTIES',
     ),
     _NavItem(
       label: 'Hotels',
@@ -82,9 +95,11 @@ class _Sidebar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppTheme.primary.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                    border:
+                        Border.all(color: AppTheme.primary.withOpacity(0.3)),
                   ),
-                  child: Icon(Icons.hotel_rounded, color: AppTheme.primary, size: 18.sp),
+                  child: Icon(Icons.hotel_rounded,
+                      color: AppTheme.primary, size: 18.sp),
                 ),
                 SizedBox(width: 12.w),
                 Text(
@@ -99,35 +114,19 @@ class _Sidebar extends StatelessWidget {
             ),
           ),
           const Divider(color: AppTheme.divider, height: 1),
-          SizedBox(height: 12.h),
-          // Nav section label
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'MENU',
-                style: TextStyle(
-                  color: AppTheme.textMuted,
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2,
+          SizedBox(height: 8.h),
+          // Nav items with section labels
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: _buildNavItems(location, context),
                 ),
               ),
             ),
           ),
-          SizedBox(height: 8.h),
-          // Nav items
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
-            child: Column(
-              children: _navItems.map((item) {
-                final isActive = location == item.route;
-                return _SidebarNavItem(item: item, isActive: isActive);
-              }).toList(),
-            ),
-          ),
-          const Spacer(),
           const Divider(color: AppTheme.divider, height: 1),
           // Sign out
           Padding(
@@ -148,6 +147,33 @@ class _Sidebar extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildNavItems(String location, BuildContext context) {
+    final widgets = <Widget>[];
+    String? lastSection;
+
+    for (final item in _navItems) {
+      if (item.section != null && item.section != lastSection) {
+        if (lastSection != null) widgets.add(SizedBox(height: 8.h));
+        widgets.add(Padding(
+          padding: EdgeInsets.only(left: 8.w, bottom: 6.h, top: 4.h),
+          child: Text(
+            item.section!,
+            style: TextStyle(
+              color: AppTheme.textMuted,
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
+            ),
+          ),
+        ));
+        lastSection = item.section;
+      }
+      final isActive = location == item.route;
+      widgets.add(_SidebarNavItem(item: item, isActive: isActive));
+    }
+    return widgets;
   }
 }
 
@@ -185,11 +211,13 @@ class _SidebarNavItem extends StatelessWidget {
               },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+            padding:
+                EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             decoration: BoxDecoration(
               color: isActive ? AppTheme.sidebarSelected : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
-              border: isActive ? Border.all(color: AppTheme.cardBorder) : null,
+              border:
+                  isActive ? Border.all(color: AppTheme.cardBorder) : null,
             ),
             child: Row(
               children: [
@@ -200,7 +228,8 @@ class _SidebarNavItem extends StatelessWidget {
                   style: TextStyle(
                     color: color,
                     fontSize: 14.sp,
-                    fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                    fontWeight:
+                        isActive ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
                 if (isActive) ...[
@@ -227,5 +256,10 @@ class _NavItem {
   final String label;
   final IconData icon;
   final String route;
-  const _NavItem({required this.label, required this.icon, required this.route});
+  final String? section;
+  const _NavItem(
+      {required this.label,
+      required this.icon,
+      required this.route,
+      this.section});
 }

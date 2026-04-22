@@ -13,6 +13,8 @@ class AppConstants {
   static const String citiesTable = 'cities';
   static const String hotelsTable = 'hotels';
   static const String roomsTable = 'rooms';
+  static const String usersTable = 'users';
+  static const String bookingsTable = 'bookings';
 
   // Routes
   static const String loginRoute = '/login';
@@ -20,4 +22,6 @@ class AppConstants {
   static const String citiesRoute = '/cities';
   static const String hotelsRoute = '/hotels';
   static const String roomsRoute = '/rooms';
+  static const String usersRoute = '/users';
+  static const String bookingsRoute = '/bookings';
 }
