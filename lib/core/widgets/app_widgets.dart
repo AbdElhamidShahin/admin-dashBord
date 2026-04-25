@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../theme/app_theme.dart';
+import 'package:admin_dashboard/core/theme/app_theme.dart';
 
 // ─── Page Header ────────────────────────────────────────────────────────────
 
@@ -271,13 +271,13 @@ Future<bool?> showDeleteConfirmDialog(BuildContext context, String name) {
       title: Text('Delete "$name"?',
           style: const TextStyle(color: AppTheme.textPrimary)),
       content: Text(
-        'This action cannot be undone. The item will be soft-deleted.',
+        'هذا الإجراء لا يمكن التراجع عنه. سيتم حذف العنصر.',
         style: TextStyle(color: AppTheme.textSecondary, fontSize: 13.sp),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel',
+          child: const Text('إلغاء',
               style: TextStyle(color: AppTheme.textSecondary)),
         ),
         AppButton(

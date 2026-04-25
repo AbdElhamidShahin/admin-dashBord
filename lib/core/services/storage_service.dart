@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:dartz/dartz.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../utils/failures.dart';
+import 'package:admin_dashboard/core/utils/failures.dart';
 import 'supabase_service.dart';
 
 class StorageService {

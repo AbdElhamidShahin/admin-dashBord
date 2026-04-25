@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../utils/app_constants.dart';
+import 'package:admin_dashboard/core/utils/app_constants.dart';
 
 class SupabaseService {
   static SupabaseClient get client => Supabase.instance.client;

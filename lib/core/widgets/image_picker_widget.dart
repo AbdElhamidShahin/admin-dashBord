@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../theme/app_theme.dart';
+import 'package:admin_dashboard/core/theme/app_theme.dart';
 
 class ImagePickerWidget extends StatefulWidget {
   final String label;

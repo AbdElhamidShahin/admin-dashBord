@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../services/supabase_service.dart';
-import '../utils/app_constants.dart';
-import '../../features/auth/presentation/pages/login_page.dart';
-import '../../features/dashboard/presentation/pages/dashboard_page.dart';
-import '../../features/cities/presentation/pages/cities_page.dart';
-import '../../features/hotels/presentation/pages/hotels_page.dart';
-import '../../features/rooms/presentation/pages/rooms_page.dart';
-import '../../features/users/presentation/pages/users_page.dart';
-import '../../features/bookings/presentation/pages/bookings_page.dart';
-import '../../features/layout/main_layout.dart';
+import 'package:admin_dashboard/core/services/supabase_service.dart';
+import 'package:admin_dashboard/core/utils/app_constants.dart';
+import 'package:admin_dashboard/features/auth/ui/login_screen.dart';
+import 'package:admin_dashboard/features/dashboard/ui/dashboard_screen.dart';
+import 'package:admin_dashboard/features/cities/ui/cities_screen.dart';
+import 'package:admin_dashboard/features/hotels/ui/hotels_screen.dart';
+import 'package:admin_dashboard/features/rooms/ui/rooms_screen.dart';
+import 'package:admin_dashboard/features/users/ui/users_screen.dart';
+import 'package:admin_dashboard/features/bookings/ui/bookings_screen.dart';
+import 'package:admin_dashboard/features/layout/ui/main_layout.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
