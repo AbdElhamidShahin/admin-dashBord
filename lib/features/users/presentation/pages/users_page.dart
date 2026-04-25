@@ -101,33 +101,29 @@ class _UsersViewState extends State<_UsersView> {
                 subtitle: 'Manage registered users and their permissions',
               ),
               SizedBox(height: 20.h),
-              BlocBuilder<UsersCubit, UsersState>(
-                builder: (context, state) {
-                  if (state is UsersLoading) {
-                    return Expanded(
-                      child: const Center(
+              Expanded(
+                child: BlocBuilder<UsersCubit, UsersState>(
+                  builder: (context, state) {
+                    if (state is UsersLoading) {
+                      return const Center(
                         child: CircularProgressIndicator(color: AppTheme.primary),
-                      ),
-                    );
-                  }
-                  if (state is UsersError) {
-                    return Expanded(
-                      child: EmptyState(
+                      );
+                    }
+                    if (state is UsersError) {
+                      return EmptyState(
                         message: state.message,
                         icon: Icons.error_outline,
                         actionLabel: 'Retry',
                         onAction: () => context.read<UsersCubit>().loadUsers(),
-                      ),
-                    );
-                  }
+                      );
+                    }
 
-                  final allUsers = _getUsers(state);
-                  final filtered = _filtered(allUsers);
-                  final admins = allUsers.where((u) => u.role == 'admin').length;
-                  final viewers = allUsers.where((u) => u.role == 'viewer').length;
+                    final allUsers = _getUsers(state);
+                    final filtered = _filtered(allUsers);
+                    final admins = allUsers.where((u) => u.role == 'admin').length;
+                    final viewers = allUsers.where((u) => u.role == 'viewer').length;
 
-                  return Expanded(
-                    child: Column(
+                    return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Stat cards
@@ -328,9 +324,9 @@ class _UsersViewState extends State<_UsersView> {
                           ),
                         ),
                       ],
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -697,11 +693,13 @@ class _UserStatCard extends StatelessWidget {
                 Text(value,
                     style: TextStyle(
                         color: AppTheme.textPrimary,
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w700)),
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.w700),
+                    overflow: TextOverflow.ellipsis),
                 Text(label,
                     style: TextStyle(
-                        color: AppTheme.textSecondary, fontSize: 12.sp)),
+                        color: AppTheme.textSecondary, fontSize: 11.sp),
+                    overflow: TextOverflow.ellipsis),
               ],
             ),
           ],
@@ -726,16 +724,23 @@ class _PaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalPages = (totalItems / rowsPerPage).ceil();
-    final start = currentPage * rowsPerPage + 1;
-    final end = ((currentPage + 1) * rowsPerPage).clamp(0, totalItems);
+    final totalPages =
+        totalItems == 0 ? 1 : (totalItems / rowsPerPage).ceil().clamp(1, 9999);
+    final start = totalItems == 0 ? 0 : currentPage * rowsPerPage + 1;
+    final end = totalItems == 0
+        ? 0
+        : ((currentPage + 1) * rowsPerPage).clamp(0, totalItems);
+
+    // Sliding window: show at most 5 page buttons
+    final pageStart = (currentPage - 2).clamp(0, (totalPages - 5).clamp(0, totalPages));
+    final pageCount = (totalPages - pageStart).clamp(0, 5);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Row(
         children: [
           Text(
-            'Showing $start–$end of $totalItems',
+            totalItems > 0 ? 'Showing $start–$end of $totalItems' : 'No results',
             style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.sp),
           ),
           const Spacer(),
@@ -746,11 +751,12 @@ class _PaginationBar extends StatelessWidget {
                 enabled: currentPage > 0,
                 onTap: () => onPageChanged(currentPage - 1),
               ),
-              ...List.generate(totalPages.clamp(0, 5), (i) {
+              ...List.generate(pageCount, (i) {
+                final pageIndex = pageStart + i;
                 return _PageBtn(
-                  label: '${i + 1}',
-                  isActive: i == currentPage,
-                  onTap: () => onPageChanged(i),
+                  label: '${pageIndex + 1}',
+                  isActive: pageIndex == currentPage,
+                  onTap: () => onPageChanged(pageIndex),
                 );
               }),
               _PageBtn(

@@ -63,7 +63,7 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: AppTheme.card,
         borderRadius: BorderRadius.circular(12),
@@ -71,22 +71,23 @@ class StatCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
               Container(
-                width: 40.w,
-                height: 40.w,
+                width: 36.w,
+                height: 36.w,
                 decoration: BoxDecoration(
                   color: color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, color: color, size: 20.sp),
+                child: Icon(icon, color: color, size: 18.sp),
               ),
               const Spacer(),
               Container(
                 padding:
-                    EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                    EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
                 decoration: BoxDecoration(
                   color: AppTheme.accent.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
@@ -95,32 +96,39 @@ class StatCard extends StatelessWidget {
                   'Active',
                   style: TextStyle(
                       color: AppTheme.accent,
-                      fontSize: 11.sp,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.w500),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 12.h),
           Text(
             value,
             style: TextStyle(
               color: AppTheme.textPrimary,
-              fontSize: 28.sp,
+              fontSize: 24.sp,
               fontWeight: FontWeight.w700,
+              height: 1.1,
             ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: 3.h),
           Text(
             label,
-            style:
-                TextStyle(color: AppTheme.textSecondary, fontSize: 13.sp),
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.sp),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
           ),
           if (subtitle != null) ...[
-            SizedBox(height: 4.h),
-            Text(subtitle!,
-                style:
-                    TextStyle(color: AppTheme.textMuted, fontSize: 11.sp)),
+            SizedBox(height: 2.h),
+            Text(
+              subtitle!,
+              style: TextStyle(color: AppTheme.textMuted, fontSize: 10.sp),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ],
         ],
       ),

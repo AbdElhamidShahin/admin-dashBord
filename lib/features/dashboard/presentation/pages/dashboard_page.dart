@@ -10,6 +10,26 @@ import '../../../../core/widgets/app_widgets.dart';
 import '../../../bookings/domain/entities/booking.dart';
 import '../cubit/dashboard_cubit.dart';
 
+// Safe helpers shared across this file
+String _safeInitial(String? name) {
+  if (name == null || name.trim().isEmpty) return '?';
+  return name.trim()[0].toUpperCase();
+}
+
+String _safeGuestName(Booking b) {
+  if (b.userName != null && b.userName!.trim().isNotEmpty) {
+    return b.userName!.trim();
+  }
+  final uid = b.userId.trim();
+  if (uid.isEmpty) return '—';
+  return uid.length > 8 ? uid.substring(0, 8) : uid;
+}
+
+String _safeCapitalise(String s) {
+  if (s.isEmpty) return s;
+  return s[0].toUpperCase() + s.substring(1);
+}
+
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
@@ -102,7 +122,7 @@ class _StatsGrid extends StatelessWidget {
         crossAxisCount: cols,
         crossAxisSpacing: 16.w,
         mainAxisSpacing: 16.h,
-        childAspectRatio: 1.8,
+        childAspectRatio: 1.55,
         children: [
           StatCard(
             label: 'Total Revenue',
@@ -241,7 +261,7 @@ class _RecentBookingRow extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                (booking.userName ?? 'U')[0].toUpperCase(),
+                _safeInitial(booking.userName),
                 style: TextStyle(
                     color: AppTheme.primary,
                     fontWeight: FontWeight.w700,
@@ -255,7 +275,7 @@ class _RecentBookingRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  booking.userName ?? booking.userId.substring(0, 8),
+                  _safeGuestName(booking),
                   style: TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 13.sp,
@@ -286,7 +306,7 @@ class _RecentBookingRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              booking.status[0].toUpperCase() + booking.status.substring(1),
+              _safeCapitalise(booking.status),
               style: TextStyle(
                   color: statusColor,
                   fontSize: 11,

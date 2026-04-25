@@ -29,7 +29,7 @@ class BookingsRepositoryImpl implements BookingsRepository {
 
       final resolved = bookings.map((b) {
         final name = usersMap[b.userId];
-        return b.toEntity().copyWith(userName: name ?? b.userId.substring(0, 8));
+        return b.toEntity().copyWith(userName: name ?? (b.userId.length >= 8 ? b.userId.substring(0, 8) : b.userId));
       }).toList();
 
       return Right(resolved);

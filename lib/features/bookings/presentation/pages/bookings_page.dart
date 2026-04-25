@@ -11,6 +11,27 @@ import '../../../../core/widgets/app_widgets.dart';
 import '../../domain/entities/booking.dart';
 import '../cubit/bookings_cubit.dart';
 
+// ─── Safe String Helpers ──────────────────────────────────────────────────────
+
+/// Truncate a string safely — never crashes on short strings.
+String _safe(String? s, {int max = 0, String fallback = '—'}) {
+  if (s == null || s.trim().isEmpty) return fallback;
+  if (max <= 0 || s.length <= max) return s;
+  return '${s.substring(0, max)}…';
+}
+
+/// Show user name: prefer resolved userName, else first 8 chars of userId, else '—'
+String _guestName(Booking b) {
+  if (b.userName != null && b.userName!.trim().isNotEmpty) {
+    return b.userName!.trim();
+  }
+  final uid = b.userId.trim();
+  if (uid.isEmpty) return '—';
+  return uid.length > 8 ? uid.substring(0, 8) : uid;
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
 class BookingsPage extends StatelessWidget {
   const BookingsPage({super.key});
 
@@ -47,12 +68,12 @@ class _BookingsViewState extends State<_BookingsView> {
   }
 
   List<Booking> _filtered(List<Booking> all) {
+    final q = _searchQuery.toLowerCase().trim();
     var list = all.where((b) {
-      final q = _searchQuery.toLowerCase();
-      final matchQ =
-          q.isEmpty ||
-          (b.userName ?? '').toLowerCase().contains(q) ||
-          b.hotelName.toLowerCase().contains(q);
+      final matchQ = q.isEmpty ||
+          _guestName(b).toLowerCase().contains(q) ||
+          b.hotelName.toLowerCase().contains(q) ||
+          b.id.toLowerCase().contains(q);
       final matchS = _statusFilter.isEmpty || b.status == _statusFilter;
       final matchP =
           _paymentFilter.isEmpty || b.paymentStatus == _paymentFilter;
@@ -72,9 +93,10 @@ class _BookingsViewState extends State<_BookingsView> {
   }
 
   List<Booking> _paged(List<Booking> list) {
+    if (list.isEmpty) return [];
     final start = _currentPage * _rowsPerPage;
-    final end = (start + _rowsPerPage).clamp(0, list.length);
     if (start >= list.length) return [];
+    final end = (start + _rowsPerPage).clamp(0, list.length);
     return list.sublist(start, end);
   }
 
@@ -84,7 +106,7 @@ class _BookingsViewState extends State<_BookingsView> {
       'Guest,Hotel,Room ID,Check-in,Check-out,Amount,Status,Payment,Method,Created',
       ...bookings.map(
         (b) => [
-          b.userName ?? b.userId,
+          _guestName(b),
           b.hotelName,
           b.roomId,
           fmt.format(b.checkIn),
@@ -94,7 +116,7 @@ class _BookingsViewState extends State<_BookingsView> {
           b.paymentStatus,
           b.paymentMethod ?? '',
           fmt.format(b.createdAt),
-        ].map((c) => '"$c"').join(','),
+        ].map((c) => '"${c.replaceAll('"', '""')}"').join(','),
       ),
     ];
     final csv = rows.join('\n');
@@ -196,9 +218,12 @@ class _BookingsViewState extends State<_BookingsView> {
                       padding: EdgeInsets.zero,
                       child: Column(
                         children: [
-                          // Toolbar
+                          // ── Toolbar ──────────────────────────────────────
                           Padding(
-                            padding: EdgeInsets.all(16.w),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 12.h,
+                            ),
                             child: Wrap(
                               spacing: 10.w,
                               runSpacing: 8.h,
@@ -286,7 +311,7 @@ class _BookingsViewState extends State<_BookingsView> {
                             ),
                           ),
                           const Divider(height: 1, color: AppTheme.cardBorder),
-                          // Table
+                          // ── Table ────────────────────────────────────────
                           Expanded(
                             child: paged.isEmpty
                                 ? const EmptyState(
@@ -306,11 +331,13 @@ class _BookingsViewState extends State<_BookingsView> {
                                             onRowTap: (b) =>
                                                 _showBookingModal(context, b),
                                             onDelete: (b) async {
+                                              final safeId = _safe(b.id,
+                                                  max: 8, fallback: 'this');
                                               final confirm =
                                                   await showDeleteConfirmDialog(
-                                                    context,
-                                                    'booking #${b.id.substring(0, 8)}',
-                                                  );
+                                                context,
+                                                'booking #$safeId',
+                                              );
                                               if (confirm == true &&
                                                   context.mounted) {
                                                 context
@@ -326,7 +353,7 @@ class _BookingsViewState extends State<_BookingsView> {
                                     ],
                                   ),
                           ),
-                          // Pagination
+                          // ── Pagination ───────────────────────────────────
                           const Divider(height: 1, color: AppTheme.cardBorder),
                           _PaginationRow(
                             currentPage: _currentPage,
@@ -370,11 +397,8 @@ class _BookingsTable extends StatelessWidget {
 
   Widget _sortIcon(String field) {
     if (sortField != field) {
-      return const Icon(
-        Icons.unfold_more_rounded,
-        size: 14,
-        color: AppTheme.textMuted,
-      );
+      return const Icon(Icons.unfold_more_rounded,
+          size: 14, color: AppTheme.textMuted);
     }
     return Icon(
       sortAsc
@@ -390,7 +414,7 @@ class _BookingsTable extends StatelessWidget {
     return Table(
       defaultColumnWidth: const IntrinsicColumnWidth(),
       children: [
-        // Header
+        // Header row
         TableRow(
           decoration: const BoxDecoration(color: AppTheme.surface),
           children: [
@@ -399,15 +423,15 @@ class _BookingsTable extends StatelessWidget {
             _hCell('Room'),
             _hCell('Check-in'),
             _hCell('Check-out'),
-            _sortableHCell('Amount', 'amount', onSort, _sortIcon('amount')),
+            _sortableHCell('Amount', 'amount', _sortIcon('amount')),
             _hCell('Status'),
             _hCell('Payment'),
             _hCell('Method'),
-            _sortableHCell('Created', 'date', onSort, _sortIcon('date')),
+            _sortableHCell('Created', 'date', _sortIcon('date')),
             _hCell(''),
           ],
         ),
-        // Rows
+        // Data rows
         ...bookings.map((b) => _bookingRow(context, b)),
       ],
     );
@@ -420,25 +444,20 @@ class _BookingsTable extends StatelessWidget {
         border: Border(top: BorderSide(color: AppTheme.divider)),
       ),
       children: [
-        _dCell(
-          b.userName ?? b.userId.substring(0, 8),
-          primary: true,
-          onTap: () => onRowTap(b),
-        ),
-        _dCell(b.hotelName, onTap: () => onRowTap(b)),
-        _dCell(
-          b.roomId.length > 12 ? b.roomId.substring(0, 12) + '…' : b.roomId,
-        ),
+        // Guest name — safe, never crashes
+        _dCell(_guestName(b), primary: true, onTap: () => onRowTap(b)),
+        _dCell(_safe(b.hotelName, fallback: '—'), onTap: () => onRowTap(b)),
+        _dCell(_safe(b.roomId, max: 14, fallback: '—')),
         _dCell(fmt.format(b.checkIn)),
         _dCell(fmt.format(b.checkOut)),
         _dCell('\$${b.totalAmount.toStringAsFixed(0)}', primary: true),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: _StatusBadge(status: b.status),
+          child: _BookingStatusBadge(status: b.status),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: _PaymentBadge(status: b.paymentStatus),
+          child: _PaymentStatusBadge(status: b.paymentStatus),
         ),
         _dCell(b.paymentMethod ?? '—'),
         _dCell(fmt.format(b.createdAt)),
@@ -467,24 +486,19 @@ class _BookingsTable extends StatelessWidget {
   }
 
   Widget _hCell(String label) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-    child: Text(
-      label,
-      style: const TextStyle(
-        color: AppTheme.textMuted,
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.7,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: AppTheme.textMuted,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.7,
+          ),
+        ),
+      );
 
-  Widget _sortableHCell(
-    String label,
-    String field,
-    void Function(String) onSort,
-    Widget icon,
-  ) {
+  Widget _sortableHCell(String label, String field, Widget icon) {
     return InkWell(
       onTap: () => onSort(field),
       child: Padding(
@@ -521,6 +535,7 @@ class _BookingsTable extends StatelessWidget {
             fontWeight: primary ? FontWeight.w500 : FontWeight.w400,
             fontSize: 13,
           ),
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );
@@ -536,6 +551,9 @@ class _BookingDetailModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = DateFormat('dd MMM yyyy');
+    // SAFE: never crash on short IDs
+    final shortId = _safe(booking.id, max: 12, fallback: booking.id).toUpperCase();
+
     return Dialog(
       backgroundColor: AppTheme.card,
       shape: RoundedRectangleBorder(
@@ -548,6 +566,7 @@ class _BookingDetailModal extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Header
             Padding(
               padding: EdgeInsets.fromLTRB(24.w, 20.h, 12.w, 0),
               child: Row(
@@ -566,27 +585,29 @@ class _BookingDetailModal extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 12.w),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Booking Details',
-                        style: TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Booking Details',
+                          style: TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '#${booking.id.substring(0, 12).toUpperCase()}',
-                        style: TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 11.sp,
+                        Text(
+                          '#$shortId',
+                          style: TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 11.sp,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close, color: AppTheme.textMuted),
@@ -595,6 +616,7 @@ class _BookingDetailModal extends StatelessWidget {
               ),
             ),
             const Divider(color: AppTheme.cardBorder),
+            // Body
             Flexible(
               child: SingleChildScrollView(
                 padding: EdgeInsets.all(24.w),
@@ -602,20 +624,26 @@ class _BookingDetailModal extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _ModalSection(
-                      title: 'Guest Information',
+                      title: 'GUEST INFORMATION',
                       rows: [
                         _ModalRow(
                           label: 'Guest Name',
-                          value: booking.userName ?? booking.userId,
+                          value: _guestName(booking),
                         ),
                       ],
                     ),
                     SizedBox(height: 16.h),
                     _ModalSection(
-                      title: 'Booking Information',
+                      title: 'BOOKING INFORMATION',
                       rows: [
-                        _ModalRow(label: 'Hotel', value: booking.hotelName),
-                        _ModalRow(label: 'Room ID', value: booking.roomId),
+                        _ModalRow(
+                          label: 'Hotel',
+                          value: _safe(booking.hotelName, fallback: '—'),
+                        ),
+                        _ModalRow(
+                          label: 'Room ID',
+                          value: _safe(booking.roomId, fallback: '—'),
+                        ),
                         _ModalRow(
                           label: 'Check-in',
                           value: fmt.format(booking.checkIn),
@@ -632,7 +660,7 @@ class _BookingDetailModal extends StatelessWidget {
                     ),
                     SizedBox(height: 16.h),
                     _ModalSection(
-                      title: 'Payment Information',
+                      title: 'PAYMENT INFORMATION',
                       rows: [
                         _ModalRow(
                           label: 'Payment Method',
@@ -647,9 +675,9 @@ class _BookingDetailModal extends StatelessWidget {
                     SizedBox(height: 16.h),
                     Row(
                       children: [
-                        _StatusBadge(status: booking.status),
+                        _BookingStatusBadge(status: booking.status),
                         SizedBox(width: 8.w),
-                        _PaymentBadge(status: booking.paymentStatus),
+                        _PaymentStatusBadge(status: booking.paymentStatus),
                       ],
                     ),
                   ],
@@ -695,8 +723,7 @@ class _ModalSection extends StatelessWidget {
               return Column(
                 children: [
                   e.value,
-                  if (!isLast)
-                    const Divider(height: 1, color: AppTheme.divider),
+                  if (!isLast) const Divider(height: 1, color: AppTheme.divider),
                 ],
               );
             }).toList(),
@@ -717,6 +744,7 @@ class _ModalRow extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 120.w,
@@ -743,23 +771,54 @@ class _ModalRow extends StatelessWidget {
 
 // ─── Status Badges ────────────────────────────────────────────────────────────
 
-class _StatusBadge extends StatelessWidget {
+class _BookingStatusBadge extends StatelessWidget {
   final String status;
-  const _StatusBadge({required this.status});
+  const _BookingStatusBadge({required this.status});
 
   @override
   Widget build(BuildContext context) {
     Color color;
     switch (status.toLowerCase()) {
       case 'confirmed':
-        color = AppTheme.accent;
+        color = AppTheme.accent; // Green
         break;
       case 'cancelled':
-        color = AppTheme.error;
+        color = AppTheme.error; // Red
         break;
       default:
-        color = AppTheme.warning;
+        color = AppTheme.warning; // Yellow/Orange for pending
     }
+    // Capitalise first letter safely
+    final label = status.isEmpty
+        ? 'Unknown'
+        : status[0].toUpperCase() + status.substring(1);
+
+    return _Badge(label: label, color: color);
+  }
+}
+
+class _PaymentStatusBadge extends StatelessWidget {
+  final String status;
+  const _PaymentStatusBadge({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    // Paid → Green, everything else (pending/unpaid/unknown) → Orange
+    final isPaid = status.toLowerCase() == 'paid';
+    final color = isPaid ? AppTheme.accent : const Color(0xFFF97316);
+    final label = isPaid ? 'Paid' : 'Pending';
+    return _Badge(label: label, color: color);
+  }
+}
+
+/// Shared badge widget with dot indicator — DRY
+class _Badge extends StatelessWidget {
+  final String label;
+  final Color color;
+  const _Badge({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -777,7 +836,7 @@ class _StatusBadge extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            status[0].toUpperCase() + status.substring(1),
+            label,
             style: TextStyle(
               color: color,
               fontSize: 11,
@@ -790,34 +849,7 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
-class _PaymentBadge extends StatelessWidget {
-  final String status;
-  const _PaymentBadge({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final isPaid = status.toLowerCase() == 'paid';
-    final color = isPaid ? AppTheme.accent : const Color(0xFFF97316);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
-      child: Text(
-        isPaid ? 'Paid' : 'Unpaid',
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Shared Toolbar Dropdown ──────────────────────────────────────────────────
+// ─── Toolbar Dropdown ─────────────────────────────────────────────────────────
 
 class _DropFilter extends StatelessWidget {
   final String value;
@@ -878,18 +910,23 @@ class _PaginationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalPages = (totalItems / rowsPerPage).ceil().clamp(1, 9999);
-    final start = currentPage * rowsPerPage + 1;
-    final end = ((currentPage + 1) * rowsPerPage).clamp(0, totalItems);
+    final totalPages = totalItems == 0
+        ? 1
+        : (totalItems / rowsPerPage).ceil().clamp(1, 9999);
+    final start = totalItems == 0 ? 0 : currentPage * rowsPerPage + 1;
+    final end = totalItems == 0
+        ? 0
+        : ((currentPage + 1) * rowsPerPage).clamp(0, totalItems);
+
+    // Show at most 7 page buttons; ellipsis logic for large sets
+    final List<int> pageNumbers = _buildPageNumbers(currentPage, totalPages);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Row(
         children: [
           Text(
-            totalItems > 0
-                ? 'Showing $start–$end of $totalItems'
-                : 'No results',
+            totalItems > 0 ? 'Showing $start–$end of $totalItems' : 'No results',
             style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.sp),
           ),
           const Spacer(),
@@ -900,8 +937,7 @@ class _PaginationRow extends StatelessWidget {
                 enabled: currentPage > 0,
                 onTap: () => onPageChanged(currentPage - 1),
               ),
-              ...List.generate(
-                totalPages.clamp(0, 7),
+              ...pageNumbers.map(
                 (i) => _PBtn(
                   label: '${i + 1}',
                   isActive: i == currentPage,
@@ -918,6 +954,12 @@ class _PaginationRow extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  List<int> _buildPageNumbers(int current, int total) {
+    if (total <= 7) return List.generate(total, (i) => i);
+    final start = (current - 2).clamp(0, total - 5);
+    return List.generate(5, (i) => start + i);
   }
 }
 
@@ -958,8 +1000,8 @@ class _PBtn extends StatelessWidget {
                 color: isActive
                     ? Colors.white
                     : enabled
-                    ? AppTheme.textSecondary
-                    : AppTheme.textMuted,
+                        ? AppTheme.textSecondary
+                        : AppTheme.textMuted,
                 fontSize: 12,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
               ),

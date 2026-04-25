@@ -12,16 +12,39 @@ class AppUserModel extends AppUser {
   });
 
   factory AppUserModel.fromJson(Map<String, dynamic> json) {
+    // Support both 'full_name' and 'name' column conventions
+    final fullName = (json['full_name'] as String?)?.trim() ??
+        (json['name'] as String?)?.trim() ??
+        (json['display_name'] as String?)?.trim() ??
+        'Unknown User';
+
+    // Support both 'wallet_balance' and 'balance'
+    final balance = (json['wallet_balance'] as num?)?.toDouble() ??
+        (json['balance'] as num?)?.toDouble() ??
+        0.0;
+
+    // Support 'role' with safe fallback
+    final role = ((json['role'] as String?)?.toLowerCase().trim() ?? 'viewer');
+    final normRole = (role == 'admin') ? 'admin' : 'viewer';
+
+    DateTime? createdAt;
+    final rawCreated = json['created_at'];
+    if (rawCreated != null) {
+      try {
+        createdAt = DateTime.parse(rawCreated as String);
+      } catch (_) {
+        createdAt = null;
+      }
+    }
+
     return AppUserModel(
-      id: json['id'] as String,
-      fullName: json['full_name'] as String? ?? 'Unknown',
-      email: json['email'] as String? ?? '',
-      walletBalance: (json['wallet_balance'] as num?)?.toDouble() ?? 0.0,
-      role: json['role'] as String? ?? 'viewer',
+      id: (json['id'] as String?) ?? '',
+      fullName: fullName.isNotEmpty ? fullName : 'Unknown User',
+      email: (json['email'] as String?) ?? '',
+      walletBalance: balance,
+      role: normRole,
       stripeCustomerId: json['stripe_customer_id'] as String?,
-      createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'] as String)
-          : null,
+      createdAt: createdAt,
     );
   }
 

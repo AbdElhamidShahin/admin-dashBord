@@ -177,7 +177,7 @@ class _HotelsTable extends StatelessWidget {
     try {
       return cities.firstWhere((c) => c.id == cityId).name;
     } catch (_) {
-      return cityId.substring(0, 8);
+      return cityId.length >= 8 ? cityId.substring(0, 8) : cityId;
     }
   }
 
