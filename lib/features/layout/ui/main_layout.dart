@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:admin_dashboard/core/services/injection_container.dart';
 import 'package:admin_dashboard/core/theme/app_theme.dart';
 import 'package:admin_dashboard/core/utils/app_constants.dart';
-import 'package:admin_dashboard/features/auth/logic/auth_cubit.dart';
-import 'package:admin_dashboard/features/auth/logic/auth_state.dart';
+import 'package:admin_dashboard/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:admin_dashboard/features/auth/logic/cubit/auth_state.dart';
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  STAYLY MAIN LAYOUT
+// ═══════════════════════════════════════════════════════════════════════════════
 
 class MainLayout extends StatefulWidget {
   final Widget child;
@@ -20,7 +23,8 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final isNarrow = MediaQuery.of(context).size.width < 900;
+    final w = MediaQuery.of(context).size.width;
+    final isMobile = w < 768;
 
     return BlocProvider(
       create: (_) => sl<AuthCubit>(),
@@ -30,230 +34,483 @@ class _MainLayoutState extends State<MainLayout> {
         },
         child: Scaffold(
           backgroundColor: AppTheme.background,
-          // Mobile: drawer-based sidebar
-          drawer: isNarrow ? Drawer(
-            backgroundColor: AppTheme.sidebarBg,
-            child: _Sidebar(collapsed: false, onToggle: () {}),
-          ) : null,
-          body: Row(children: [
-            // Desktop: persistent sidebar
-            if (!isNarrow)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: _sidebarCollapsed ? 64.w : 240.w,
-                child: _Sidebar(
-                  collapsed: _sidebarCollapsed,
-                  onToggle: () => setState(() => _sidebarCollapsed = !_sidebarCollapsed),
-                ),
-              ),
-            Expanded(
-              child: Column(children: [
-                // Top bar on mobile with hamburger
-                if (isNarrow)
-                  _MobileTopBar(),
-                Expanded(child: widget.child),
-              ]),
+          drawer: isMobile
+              ? Drawer(
+                  backgroundColor: AppTheme.sidebarBg,
+                  child: _Sidebar(collapsed: false, onToggle: () {}),
+                )
+              : null,
+          body: Container(
+            decoration: const BoxDecoration(
+              gradient: AppTheme.backgroundGradient,
             ),
-          ]),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // ── Desktop Sidebar ────────────────────────────────────────
+              if (!isMobile)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  width: _sidebarCollapsed ? 64 : 240,
+                  child: _Sidebar(
+                    collapsed: _sidebarCollapsed,
+                    onToggle: () =>
+                        setState(() => _sidebarCollapsed = !_sidebarCollapsed),
+                  ),
+                ),
+              // ── Main Column ────────────────────────────────────────────
+              Expanded(
+                child: Column(children: [
+                  _TopBar(isMobile: isMobile),
+                  Expanded(
+                    child: widget.child,
+                  ),
+                ]),
+              ),
+            ]),
+          ),
         ),
       ),
     );
   }
 }
 
-class _MobileTopBar extends StatelessWidget {
+// ─── Top Bar ───────────────────────────────────────────────────────────────────
+
+class _TopBar extends StatelessWidget {
+  final bool isMobile;
+  const _TopBar({required this.isMobile});
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 56,
-      color: AppTheme.sidebarBg,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      height: 64,
+      decoration: BoxDecoration(
+        color: const Color(0xCCFCFAF8), // 80% opacity
+        border: const Border(
+          bottom: BorderSide(color: AppTheme.border),
+        ),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 32),
       child: Row(children: [
-        IconButton(
-          icon: const Icon(Icons.menu_rounded, color: AppTheme.textSecondary),
-          onPressed: () => Scaffold.of(context).openDrawer(),
+        // Sidebar trigger
+        _IconBtn(
+          icon: Icons.menu_rounded,
+          onTap: () => isMobile
+              ? Scaffold.of(context).openDrawer()
+              : null, // desktop toggle handled by parent
         ),
+        // Separator (desktop only)
+        if (!isMobile) ...[
+          const SizedBox(width: 16),
+          Container(width: 1, height: 24, color: AppTheme.border),
+          const SizedBox(width: 16),
+          // Search field
+          _SearchBar(),
+        ],
+        const Spacer(),
+        // Notification bell
+        _NotificationBtn(),
         const SizedBox(width: 8),
-        Container(
-          width: 28, height: 28,
-          decoration: BoxDecoration(
-            color: AppTheme.primary.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(7),
-          ),
-          child: Icon(Icons.hotel_rounded, color: AppTheme.primary, size: 16),
-        ),
-        const SizedBox(width: 10),
-        Text('HotelAdmin', style: TextStyle(
-          color: AppTheme.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
+        // User avatar chip
+        _UserChip(isMobile: isMobile),
       ]),
     );
   }
 }
+
+class _SearchBar extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 280,
+      height: 36,
+      decoration: BoxDecoration(
+        color: AppTheme.backgroundAlt.withOpacity(0.6),
+        border: Border.all(color: AppTheme.border.withOpacity(0.7)),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+      ),
+      child: Row(children: [
+        const SizedBox(width: 10),
+        const Icon(Icons.search_rounded, size: 16, color: AppTheme.textMuted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TextField(
+            style: const TextStyle(fontSize: 14, color: AppTheme.textPrimary),
+            decoration: InputDecoration(
+              hintText: 'بحث في الفنادق والمدن...',
+              hintStyle: TextStyle(
+                  color: AppTheme.textMuted.withOpacity(0.7), fontSize: 14),
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+              isDense: true,
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _NotificationBtn extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Stack(clipBehavior: Clip.none, children: [
+      Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: AppTheme.card,
+          border: Border.all(color: AppTheme.border),
+          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+        ),
+        child: const Icon(Icons.notifications_outlined,
+            size: 16, color: AppTheme.textMuted),
+      ),
+      Positioned(
+        top: 8,
+        right: 8,
+        child: Container(
+          width: 6,
+          height: 6,
+          decoration: const BoxDecoration(
+            color: AppTheme.accent,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _UserChip extends StatelessWidget {
+  final bool isMobile;
+  const _UserChip({required this.isMobile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+      decoration: BoxDecoration(
+        color: AppTheme.card,
+        border: Border.all(color: AppTheme.border),
+        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundColor: AppTheme.primary.withOpacity(0.15),
+          child: const Text('E',
+              style: TextStyle(
+                  color: AppTheme.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600)),
+        ),
+        if (!isMobile) ...[
+          const SizedBox(width: 10),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+            Text('Elena Marsh',
+                style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600)),
+            Text('Admin',
+                style: TextStyle(color: AppTheme.textMuted, fontSize: 10)),
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
+class _IconBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  const _IconBtn({required this.icon, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Icon(icon, color: AppTheme.textMuted, size: 22),
+    );
+  }
+}
+
+// ─── Sidebar ───────────────────────────────────────────────────────────────────
 
 class _Sidebar extends StatelessWidget {
   final bool collapsed;
   final VoidCallback onToggle;
   const _Sidebar({required this.collapsed, required this.onToggle});
 
-  static const _items = [
-    _NavItem(label: 'لوحة التحكم', icon: Icons.dashboard_rounded, route: AppConstants.dashboardRoute, section: 'نظرة عامة'),
-    _NavItem(label: 'المستخدمون', icon: Icons.people_rounded, route: AppConstants.usersRoute, section: 'إدارة'),
-    _NavItem(label: 'الحجوزات', icon: Icons.calendar_month_rounded, route: AppConstants.bookingsRoute),
-    _NavItem(label: 'المدن', icon: Icons.location_city_rounded, route: AppConstants.citiesRoute, section: 'العقارات'),
-    _NavItem(label: 'الفنادق', icon: Icons.hotel_rounded, route: AppConstants.hotelsRoute),
-    _NavItem(label: 'الغرف', icon: Icons.bed_rounded, route: AppConstants.roomsRoute),
-  ];
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: double.infinity,
+      decoration: const BoxDecoration(
+        color: AppTheme.sidebarBg,
+        border: Border(right: BorderSide(color: AppTheme.sidebarBorder)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Logo / Brand ─────────────────────────────────────────────
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            decoration: const BoxDecoration(
+              border: Border(
+                  bottom: BorderSide(color: AppTheme.sidebarBorder)),
+            ),
+            child: Row(children: [
+              // Logo mark
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+                  boxShadow: AppTheme.shadowGlow,
+                ),
+                child: const Icon(Icons.auto_awesome_rounded,
+                    color: AppTheme.textOnPrimary, size: 16),
+              ),
+              if (!collapsed) ...[
+                const SizedBox(width: 10),
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Stayly',
+                      style: TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'Merriweather',
+                        letterSpacing: -0.3,
+                      )),
+                  const Text('HOTEL ADMIN',
+                      style: TextStyle(
+                        color: AppTheme.textMuted,
+                        fontSize: 10,
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.w400,
+                      )),
+                ]),
+              ],
+            ]),
+          ),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── MANAGE group ─────────────────────────────────────
+                  if (!collapsed)
+                    _GroupLabel('MANAGE'),
+                  _NavItem(
+                      icon: Icons.grid_view_rounded,
+                      label: 'Overview',
+                      route: AppConstants.dashboardRoute,
+                      collapsed: collapsed),
+                  _NavItem(
+                      icon: Icons.location_city_rounded,
+                      label: 'Cities',
+                      route: AppConstants.citiesRoute,
+                      collapsed: collapsed),
+                  _NavItem(
+                      icon: Icons.hotel_rounded,
+                      label: 'Hotels',
+                      route: AppConstants.hotelsRoute,
+                      collapsed: collapsed),
+                  _NavItem(
+                      icon: Icons.bed_rounded,
+                      label: 'Rooms',
+                      route: AppConstants.roomsRoute,
+                      collapsed: collapsed),
+
+                  // ── OPERATIONS group ─────────────────────────────────
+                  const SizedBox(height: 16),
+                  if (!collapsed)
+                    _GroupLabel('OPERATIONS'),
+                  _NavItem(
+                      icon: Icons.receipt_long_rounded,
+                      label: 'Bookings',
+                      route: AppConstants.bookingsRoute,
+                      collapsed: collapsed),
+                  _NavItem(
+                      icon: Icons.people_outline_rounded,
+                      label: 'Guests',
+                      route: AppConstants.usersRoute,
+                      collapsed: collapsed),
+                  _NavItem(
+                      icon: Icons.settings_outlined,
+                      label: 'Settings',
+                      route: '/settings',
+                      collapsed: collapsed),
+                ],
+              ),
+            ),
+          ),
+
+          // ── Upgrade card / footer ─────────────────────────────────────
+          if (!collapsed)
+            _UpgradeCard()
+          else
+            _CollapsedUpgradeBtn(),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  final String text;
+  const _GroupLabel(this.text);
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, bottom: 6, top: 4),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppTheme.textMuted,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.4,
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String route;
+  final bool collapsed;
+  const _NavItem(
+      {required this.icon,
+      required this.label,
+      required this.route,
+      required this.collapsed});
 
   @override
   Widget build(BuildContext context) {
-    final loc = GoRouterState.of(context).matchedLocation;
-    return Container(
-      color: AppTheme.sidebarBg,
-      child: Column(children: [
-        // Logo row
-        Container(
-          height: 64,
-          padding: EdgeInsets.symmetric(horizontal: collapsed ? 14.w : 20.w),
-          child: Row(children: [
-            Container(
-              width: 32.w, height: 32.w,
-              decoration: BoxDecoration(
-                color: AppTheme.primary.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+    final currentRoute = GoRouterState.of(context).matchedLocation;
+    final isActive = currentRoute == route ||
+        (route != AppConstants.dashboardRoute &&
+            currentRoute.startsWith(route));
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: InkWell(
+        onTap: () => context.go(route),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 40,
+          padding: EdgeInsets.symmetric(
+              horizontal: collapsed ? 0 : 12),
+          decoration: BoxDecoration(
+            color: isActive ? AppTheme.sidebarActive : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+          ),
+          child: Row(
+            mainAxisAlignment:
+                collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: isActive ? AppTheme.primary : AppTheme.textSecondary,
               ),
-              child: Icon(Icons.hotel_rounded, color: AppTheme.primary, size: 16.sp),
-            ),
-            if (!collapsed) ...[
-              SizedBox(width: 10.w),
-              Expanded(child: Text('HotelAdmin', style: TextStyle(
-                color: AppTheme.textPrimary, fontSize: 15.sp, fontWeight: FontWeight.w700))),
-              InkWell(
-                onTap: onToggle,
-                borderRadius: BorderRadius.circular(6),
-                child: Icon(Icons.chevron_left_rounded, color: AppTheme.textMuted, size: 18.sp),
-              ),
-            ] else ...[
-              Spacer(),
-              InkWell(
-                onTap: onToggle,
-                borderRadius: BorderRadius.circular(6),
-                child: Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 18.sp),
-              ),
+              if (!collapsed) ...[
+                const SizedBox(width: 12),
+                Text(label,
+                    style: TextStyle(
+                      color: isActive
+                          ? AppTheme.primary
+                          : AppTheme.textSecondary,
+                      fontSize: 14,
+                      fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
+                    )),
+              ],
             ],
-          ]),
-        ),
-        const Divider(color: AppTheme.divider, height: 1),
-        SizedBox(height: 8.h),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10.w),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                  children: _buildItems(loc, context)),
-            ),
           ),
         ),
-        const Divider(color: AppTheme.divider, height: 1),
-        Padding(
-          padding: EdgeInsets.all(10.w),
-          child: Builder(builder: (ctx) => _NavTile(
-            item: const _NavItem(label: 'تسجيل الخروج', icon: Icons.logout_rounded, route: ''),
-            isActive: false, collapsed: collapsed,
-            onTap: () => ctx.read<AuthCubit>().signOut(),
-            isDestructive: true,
-          )),
+      ),
+    );
+  }
+}
+
+class _UpgradeCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: AppTheme.primaryGradient,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        boxShadow: AppTheme.shadowElegant,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Upgrade to Pro',
+            style: TextStyle(
+              color: AppTheme.textOnPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w400,
+              fontFamily: 'Merriweather',
+            )),
+        const SizedBox(height: 6),
+        Text(
+          'Unlock advanced analytics & multi-property tools.',
+          style: TextStyle(
+            color: AppTheme.textOnPrimary.withOpacity(0.80),
+            fontSize: 12,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: () {},
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.textOnPrimary,
+              side: BorderSide(
+                  color: AppTheme.textOnPrimary.withOpacity(0.3)),
+              backgroundColor: AppTheme.textOnPrimary.withOpacity(0.12),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              shape: RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.circular(AppTheme.radiusSmall)),
+              textStyle: const TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w500),
+            ),
+            child: const Text('Learn more'),
+          ),
         ),
       ]),
     );
   }
-
-  List<Widget> _buildItems(String loc, BuildContext ctx) {
-    final widgets = <Widget>[];
-    String? lastSection;
-    for (final item in _items) {
-      if (item.section != null && item.section != lastSection) {
-        if (!collapsed) {
-          if (lastSection != null) widgets.add(SizedBox(height: 6.h));
-          widgets.add(Padding(
-            padding: EdgeInsets.only(left: 8.w, bottom: 4.h, top: 4.h),
-            child: Text(item.section!, style: TextStyle(
-              color: AppTheme.textMuted, fontSize: 9.sp,
-              fontWeight: FontWeight.w600, letterSpacing: 1.0)),
-          ));
-        }
-        lastSection = item.section;
-      }
-      widgets.add(_NavTile(
-        item: item, isActive: loc == item.route,
-        collapsed: collapsed,
-      ));
-    }
-    return widgets;
-  }
 }
 
-class _NavTile extends StatelessWidget {
-  final _NavItem item;
-  final bool isActive, collapsed, isDestructive;
-  final VoidCallback? onTap;
-
-  const _NavTile({
-    required this.item, required this.isActive, required this.collapsed,
-    this.onTap, this.isDestructive = false,
-  });
-
+class _CollapsedUpgradeBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final color = isDestructive ? AppTheme.error
-        : isActive ? AppTheme.primary : AppTheme.textSecondary;
-
-    Widget tile = AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      margin: EdgeInsets.only(bottom: 3.h),
-      padding: EdgeInsets.symmetric(
-        horizontal: collapsed ? 14.w : 11.w,
-        vertical: 9.h,
-      ),
-      decoration: BoxDecoration(
-        color: isActive ? AppTheme.sidebarSelected : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-        border: isActive ? Border.all(color: AppTheme.primary.withOpacity(0.25)) : null,
-      ),
-      child: collapsed
-          ? Icon(item.icon, color: color, size: 18.sp)
-          : Row(children: [
-              Icon(item.icon, color: color, size: 17.sp),
-              SizedBox(width: 11.w),
-              Expanded(child: Text(item.label, style: TextStyle(
-                color: color, fontSize: 13.sp,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400),
-                overflow: TextOverflow.ellipsis)),
-              if (isActive)
-                Container(width: 6.w, height: 6.w,
-                    decoration: BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle)),
-            ]),
-    );
-
-    if (collapsed) {
-      tile = Tooltip(message: item.label, preferBelow: false, child: tile);
-    }
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap ?? () { if (item.route.isNotEmpty) context.go(item.route); },
-        child: tile,
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          gradient: AppTheme.primaryGradient,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+        ),
+        child: const Icon(Icons.star_rounded,
+            color: AppTheme.textOnPrimary, size: 18),
       ),
     );
   }
-}
-
-class _NavItem {
-  final String label, route;
-  final IconData icon;
-  final String? section;
-  const _NavItem({required this.label, required this.icon, required this.route, this.section});
 }

@@ -2,141 +2,93 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:admin_dashboard/core/theme/app_theme.dart';
 
-// ─── Page Header ────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════════
+//  STAYLY SHARED WIDGETS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── Page Header ──────────────────────────────────────────────────────────────
+/// Stayly-style page header: eyebrow + serif title + description + action button
 
 class PageHeader extends StatelessWidget {
   final String title;
   final String subtitle;
+  final String? eyebrow;
   final Widget? action;
 
   const PageHeader({
     super.key,
     required this.title,
     required this.subtitle,
+    this.eyebrow,
     this.action,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final isMobile = MediaQuery.of(context).size.width < 640;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 22.sp,
-                  fontWeight: FontWeight.w700,
-                )),
-            SizedBox(height: 4.h),
-            Text(subtitle,
-                style:
-                    TextStyle(color: AppTheme.textSecondary, fontSize: 13.sp)),
-          ],
+        if (eyebrow != null) ...[
+          Text(
+            eyebrow!.toUpperCase(),
+            style: const TextStyle(
+              color: AppTheme.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 4),
+        ],
+        Text(
+          title,
+          style: TextStyle(
+            color: AppTheme.textPrimary,
+            fontSize: isMobile ? 28.sp : 34.sp,
+            fontWeight: FontWeight.w400,
+            fontFamily: 'Merriweather',
+            height: 1.15,
+            letterSpacing: -0.5,
+          ),
         ),
-        const Spacer(),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            color: AppTheme.textMuted,
+            fontSize: 14,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+
+    if (isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          content,
+          if (action != null) ...[
+            const SizedBox(height: 16),
+            action!,
+          ],
+        ],
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(child: content),
         if (action != null) action!,
       ],
     );
   }
 }
 
-// ─── Stat Card ───────────────────────────────────────────────────────────────
-
-class StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-  final String? subtitle;
-
-  const StatCard({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-    this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppTheme.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36.w,
-                height: 36.w,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Icon(icon, color: color, size: 18.sp),
-              ),
-              const Spacer(),
-              Container(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: AppTheme.accent.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'Active',
-                  style: TextStyle(
-                      color: AppTheme.accent,
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 24.sp,
-              fontWeight: FontWeight.w700,
-              height: 1.1,
-            ),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-          ),
-          SizedBox(height: 3.h),
-          Text(
-            label,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.sp),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-          ),
-          if (subtitle != null) ...[
-            SizedBox(height: 2.h),
-            Text(
-              subtitle!,
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 10.sp),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-// ─── App Button ───────────────────────────────────────────────────────────────
+// ─── Primary Gradient Button ──────────────────────────────────────────────────
+/// Stayly primary CTA — deep teal gradient with glow shadow
 
 class AppButton extends StatelessWidget {
   final String label;
@@ -160,59 +112,539 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = isDanger
-        ? AppTheme.error
-        : isOutlined
-            ? Colors.transparent
-            : AppTheme.primary;
-    final fgColor = isOutlined ? AppTheme.textPrimary : Colors.white;
-    final border = isOutlined
-        ? BorderSide(color: isDanger ? AppTheme.error : AppTheme.cardBorder)
-        : BorderSide.none;
+    if (isOutlined) {
+      return SizedBox(
+        width: width,
+        height: 36,
+        child: OutlinedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: isDanger ? AppTheme.error : AppTheme.textPrimary,
+            side: BorderSide(
+              color: isDanger ? AppTheme.error : AppTheme.border,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+            ),
+          ),
+          child: _child(isDanger ? AppTheme.error : AppTheme.textPrimary),
+        ),
+      );
+    }
 
-    Widget child = isLoading
-        ? SizedBox(
-            width: 16.w,
-            height: 16.w,
-            child: CircularProgressIndicator(
-                strokeWidth: 2, color: fgColor))
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 16.sp, color: fgColor),
-                SizedBox(width: 8.w),
-              ],
-              Text(label,
-                  style: TextStyle(
-                      color: fgColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13.sp)),
-            ],
-          );
+    final bg = isDanger ? AppTheme.error : AppTheme.primary;
 
     return SizedBox(
       width: width,
-      height: 38.h,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bgColor,
-          foregroundColor: fgColor,
-          elevation: 0,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: border,
-          ),
+      height: 40,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: isDanger ? null : AppTheme.primaryGradient,
+          color: isDanger ? AppTheme.error : null,
+          borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+          boxShadow: isDanger ? null : AppTheme.shadowGlow,
         ),
-        child: child,
+        child: ElevatedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            foregroundColor: AppTheme.textOnPrimary,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+            ),
+          ),
+          child: _child(AppTheme.textOnPrimary),
+        ),
+      ),
+    );
+  }
+
+  Widget _child(Color fg) {
+    if (isLoading) {
+      return SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 16, color: fg),
+          const SizedBox(width: 8),
+        ],
+        Text(label,
+            style: TextStyle(
+                color: fg, fontWeight: FontWeight.w500, fontSize: 14)),
+      ],
+    );
+  }
+}
+
+// ─── Stat Card ────────────────────────────────────────────────────────────────
+/// Stayly metric card — white gradient card, serif value, icon tile
+
+class StatCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+  final String? subtitle;
+  final String? changeText;
+  final bool? changePositive;
+
+  const StatCard({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+    this.subtitle,
+    this.changeText,
+    this.changePositive,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.space20),
+      decoration: BoxDecoration(
+        gradient: AppTheme.cardGradient,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: AppTheme.shadowXs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: const TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 34,
+              fontWeight: FontWeight.w400,
+              fontFamily: 'Merriweather',
+              height: 1.1,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (changeText != null && changePositive != null) ...[
+                _ChangePill(text: changeText!, positive: changePositive!),
+                const SizedBox(width: 8),
+              ],
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: const TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-// ─── Empty State ────────────────────────────────────────────────────────────
+class _ChangePill extends StatelessWidget {
+  final String text;
+  final bool positive;
+  const _ChangePill({required this.text, required this.positive});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = positive ? AppTheme.success : AppTheme.error;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            positive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+            size: 12,
+            color: color,
+          ),
+          const SizedBox(width: 2),
+          Text(
+            text,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Status Badge ──────────────────────────────────────────────────────────────
+/// Pill badge with dot indicator — Stayly status system
+
+class StatusBadge extends StatelessWidget {
+  final String label;
+  final _BadgeVariant variant;
+
+  const StatusBadge.success({super.key, required this.label})
+      : variant = _BadgeVariant.success;
+  const StatusBadge.warning({super.key, required this.label})
+      : variant = _BadgeVariant.warning;
+  const StatusBadge.error({super.key, required this.label})
+      : variant = _BadgeVariant.error;
+  const StatusBadge.primary({super.key, required this.label})
+      : variant = _BadgeVariant.primary;
+  const StatusBadge.muted({super.key, required this.label})
+      : variant = _BadgeVariant.muted;
+
+  const StatusBadge({
+    super.key,
+    required this.label,
+    this.variant = _BadgeVariant.muted,
+  });
+
+  // Convenience: pick variant from booking status string
+  factory StatusBadge.fromStatus(String status) {
+    switch (status.toLowerCase()) {
+      case 'confirmed':
+      case 'active':
+      case 'live':
+      case 'available':
+        return StatusBadge.success(label: _arabicStatus(status));
+      case 'pending':
+      case 'maintenance':
+      case 'cleaning':
+        return StatusBadge.warning(label: _arabicStatus(status));
+      case 'cancelled':
+      case 'failed':
+        return StatusBadge.error(label: _arabicStatus(status));
+      case 'booked':
+      case 'paid':
+      case 'partially paid':
+        return StatusBadge.primary(label: _arabicStatus(status));
+      default:
+        return StatusBadge.muted(label: _arabicStatus(status));
+    }
+  }
+
+  static String _arabicStatus(String s) {
+    const map = {
+      'confirmed':     'مؤكد',
+      'active':        'نشط',
+      'live':          'مفعّل',
+      'available':     'متاحة',
+      'pending':       'معلق',
+      'maintenance':   'صيانة',
+      'cleaning':      'تنظيف',
+      'cancelled':     'ملغي',
+      'failed':        'فاشل',
+      'booked':        'محجوز',
+      'paid':          'مدفوع',
+      'draft':         'مسودة',
+      'paused':        'موقوف',
+      'partially paid': 'مدفوع جزئياً',
+    };
+    return map[s.toLowerCase()] ?? s;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Color fg, bg, ring;
+    switch (variant) {
+      case _BadgeVariant.success:
+        fg = AppTheme.success;
+        bg = const Color(0x1A2C9664);
+        ring = const Color(0x332C9664);
+        break;
+      case _BadgeVariant.warning:
+        fg = AppTheme.warning;
+        bg = const Color(0x1FF59F0A);
+        ring = const Color(0x40F59F0A);
+        break;
+      case _BadgeVariant.error:
+        fg = AppTheme.error;
+        bg = const Color(0x1ADF3A3A);
+        ring = const Color(0x33DF3A3A);
+        break;
+      case _BadgeVariant.primary:
+        fg = AppTheme.primary;
+        bg = const Color(0x1A14545D);
+        ring = const Color(0x3314545D);
+        break;
+      case _BadgeVariant.muted:
+        fg = AppTheme.textMuted;
+        bg = AppTheme.surface;
+        ring = AppTheme.border;
+        break;
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+        border: Border.all(color: ring, width: 1),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(label,
+            style: TextStyle(
+              color: fg,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            )),
+      ]),
+    );
+  }
+}
+
+enum _BadgeVariant { success, warning, error, primary, muted }
+
+// ─── Section Container ────────────────────────────────────────────────────────
+/// White card container with border + radius
+
+class SectionContainer extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets? padding;
+
+  const SectionContainer({super.key, required this.child, this.padding});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: padding ?? const EdgeInsets.all(AppTheme.space20),
+      decoration: BoxDecoration(
+        color: AppTheme.card,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: AppTheme.shadowXs,
+      ),
+      child: child,
+    );
+  }
+}
+
+// ─── Table Card ───────────────────────────────────────────────────────────────
+/// Stayly-style table wrapper with title, description, toolbar
+
+class TableCard extends StatelessWidget {
+  final String title;
+  final String? description;
+  final Widget? toolbar;
+  final Widget child;
+
+  const TableCard({
+    super.key,
+    required this.title,
+    this.description,
+    this.toolbar,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 640;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.card,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: AppTheme.shadowXs,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Header
+        Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.space20, vertical: AppTheme.space16),
+          child: isMobile
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  _TitleBlock(title: title, description: description),
+                  if (toolbar != null) ...[
+                    const SizedBox(height: 12),
+                    toolbar!,
+                  ],
+                ])
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _TitleBlock(title: title, description: description),
+                    if (toolbar != null) ...[
+                      const Spacer(),
+                      toolbar!,
+                    ],
+                  ],
+                ),
+        ),
+        const Divider(height: 1, color: AppTheme.border),
+        child,
+      ]),
+    );
+  }
+}
+
+class _TitleBlock extends StatelessWidget {
+  final String title;
+  final String? description;
+  const _TitleBlock({required this.title, this.description});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title,
+          style: const TextStyle(
+            color: AppTheme.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          )),
+      if (description != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(description!,
+              style: const TextStyle(
+                color: AppTheme.textMuted,
+                fontSize: 12,
+              )),
+        ),
+    ]);
+  }
+}
+
+// ─── Entity Cell ──────────────────────────────────────────────────────────────
+/// Icon tile + primary label + secondary label (hotel, city, room rows)
+
+class EntityCell extends StatelessWidget {
+  final Widget iconTile;
+  final String primary;
+  final String? secondary;
+
+  const EntityCell({
+    super.key,
+    required this.iconTile,
+    required this.primary,
+    this.secondary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      iconTile,
+      const SizedBox(width: 12),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(primary,
+            style: const TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            )),
+        if (secondary != null)
+          Text(secondary!,
+              style: const TextStyle(
+                color: AppTheme.textMuted,
+                fontSize: 12,
+              )),
+      ]),
+    ]);
+  }
+}
+
+// ─── Icon Tile ─────────────────────────────────────────────────────────────────
+/// Stayly icon tile — gradient or solid fill
+
+class IconTile extends StatelessWidget {
+  final IconData icon;
+  final bool useGradient;
+  final Color? bgColor;
+  final Color? iconColor;
+  final double size;
+
+  const IconTile({
+    super.key,
+    required this.icon,
+    this.useGradient = false,
+    this.bgColor,
+    this.iconColor,
+    this.size = 40,
+  });
+
+  const IconTile.primary({super.key, required this.icon, this.size = 40})
+      : useGradient = false,
+        bgColor = const Color(0x1A14545D),
+        iconColor = AppTheme.primary;
+
+  const IconTile.gradient({super.key, required this.icon, this.size = 40})
+      : useGradient = true,
+        bgColor = null,
+        iconColor = AppTheme.textOnPrimary;
+
+  const IconTile.muted({super.key, required this.icon, this.size = 40})
+      : useGradient = false,
+        bgColor = AppTheme.backgroundAlt,
+        iconColor = AppTheme.primary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: useGradient ? AppTheme.primaryGradient : null,
+        color: useGradient ? null : (bgColor ?? const Color(0x1A14545D)),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+      ),
+      child: Icon(icon,
+          size: size * 0.42,
+          color: iconColor ?? AppTheme.primary),
+    );
+  }
+}
+
+// ─── Empty State ───────────────────────────────────────────────────────────────
 
 class EmptyState extends StatelessWidget {
   final String message;
@@ -231,67 +663,38 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 64.w,
-            height: 64.w,
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppTheme.cardBorder),
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppTheme.backgroundAlt,
+                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                border: Border.all(color: AppTheme.border),
+              ),
+              child: Icon(icon, color: AppTheme.textMuted, size: 28),
             ),
-            child: Icon(icon, color: AppTheme.textMuted, size: 28.sp),
-          ),
-          SizedBox(height: 16.h),
-          Text(message,
-              style:
-                  TextStyle(color: AppTheme.textSecondary, fontSize: 14.sp)),
-          if (actionLabel != null && onAction != null) ...[
-            SizedBox(height: 16.h),
-            AppButton(label: actionLabel!, onPressed: onAction),
+            const SizedBox(height: 16),
+            Text(message,
+                style: const TextStyle(
+                    color: AppTheme.textMuted, fontSize: 14),
+                textAlign: TextAlign.center),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 16),
+              AppButton(label: actionLabel!, onPressed: onAction),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
-// ─── Confirm Delete Dialog ───────────────────────────────────────────────────
-
-Future<bool?> showDeleteConfirmDialog(BuildContext context, String name) {
-  return showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: AppTheme.card,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppTheme.cardBorder)),
-      title: Text('Delete "$name"?',
-          style: const TextStyle(color: AppTheme.textPrimary)),
-      content: Text(
-        'هذا الإجراء لا يمكن التراجع عنه. سيتم حذف العنصر.',
-        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13.sp),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('إلغاء',
-              style: TextStyle(color: AppTheme.textSecondary)),
-        ),
-        AppButton(
-          label: 'Delete',
-          isDanger: true,
-          onPressed: () => Navigator.of(ctx).pop(true),
-        ),
-        SizedBox(width: 4.w),
-      ],
-    ),
-  );
-}
-
-// ─── Loading Overlay ────────────────────────────────────────────────────────
+// ─── Loading Overlay ───────────────────────────────────────────────────────────
 
 class LoadingOverlay extends StatelessWidget {
   const LoadingOverlay({super.key});
@@ -299,15 +702,18 @@ class LoadingOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black38,
+      color: Colors.white.withOpacity(0.6),
       child: const Center(
-        child: CircularProgressIndicator(color: AppTheme.primary),
+        child: CircularProgressIndicator(
+          color: AppTheme.primary,
+          strokeWidth: 2.5,
+        ),
       ),
     );
   }
 }
 
-// ─── Image Preview Widget ────────────────────────────────────────────────────
+// ─── Network Image Preview ─────────────────────────────────────────────────────
 
 class NetworkImagePreview extends StatelessWidget {
   final String? url;
@@ -325,18 +731,19 @@ class NetworkImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final br = borderRadius ?? BorderRadius.circular(8);
+    final br =
+        borderRadius ?? BorderRadius.circular(AppTheme.radiusMedium);
     if (url == null || url!.isEmpty) {
       return Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: AppTheme.surface,
+          color: AppTheme.backgroundAlt,
           borderRadius: br,
-          border: Border.all(color: AppTheme.cardBorder),
+          border: Border.all(color: AppTheme.border),
         ),
         child: Icon(Icons.image_outlined,
-            color: AppTheme.textMuted, size: 20.sp),
+            color: AppTheme.textMuted, size: width * 0.4),
       );
     }
     return ClipRRect(
@@ -349,82 +756,52 @@ class NetworkImagePreview extends StatelessWidget {
         errorBuilder: (_, __, ___) => Container(
           width: width,
           height: height,
-          color: AppTheme.surface,
+          color: AppTheme.backgroundAlt,
           child: Icon(Icons.broken_image_outlined,
-              color: AppTheme.textMuted, size: 20.sp),
+              color: AppTheme.textMuted, size: width * 0.4),
         ),
       ),
     );
   }
 }
 
-// ─── Section Container ───────────────────────────────────────────────────────
+// ─── Confirm Delete Dialog ─────────────────────────────────────────────────────
 
-class SectionContainer extends StatelessWidget {
-  final Widget child;
-  final EdgeInsets? padding;
-
-  const SectionContainer({super.key, required this.child, this.padding});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: padding ?? EdgeInsets.all(20.w),
-      decoration: BoxDecoration(
-        color: AppTheme.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.cardBorder),
+Future<bool?> showDeleteConfirmDialog(BuildContext context, String name) {
+  return showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: AppTheme.card,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+          side: const BorderSide(color: AppTheme.border)),
+      title: Text('حذف "$name"؟',
+          style: const TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w600)),
+      content: const Text(
+        'هذا الإجراء لا يمكن التراجع عنه.',
+        style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
       ),
-      child: child,
-    );
-  }
-}
-
-// ─── Status Badge ────────────────────────────────────────────────────────────
-
-class StatusBadge extends StatelessWidget {
-  final bool isActive;
-  final String? activeLabel;
-  final String? inactiveLabel;
-
-  const StatusBadge({
-    super.key,
-    required this.isActive,
-    this.activeLabel,
-    this.inactiveLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isActive ? AppTheme.accent : AppTheme.textMuted;
-    final label = isActive
-        ? (activeLabel ?? 'Active')
-        : (inactiveLabel ?? 'Inactive');
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6.w,
-            height: 6.w,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      actions: [
+        OutlinedButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('إلغاء'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.error,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+            ),
           ),
-          SizedBox(width: 6.w),
-          Text(label,
-              style: TextStyle(
-                  color: color,
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w500)),
-        ],
-      ),
-    );
-  }
+          child: const Text('حذف'),
+        ),
+        const SizedBox(width: 4),
+      ],
+    ),
+  );
 }

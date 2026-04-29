@@ -24,7 +24,7 @@ class HotelAdminApp extends StatelessWidget {
       builder: (_, __) => MaterialApp.router(
         title: 'Hotel Admin',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.lightTheme,
         routerConfig: appRouter,
       ),
     );

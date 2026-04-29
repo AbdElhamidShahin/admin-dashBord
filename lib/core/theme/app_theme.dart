@@ -1,273 +1,219 @@
 import 'package:flutter/material.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
-//  🎨 STAYLY DESIGN SYSTEM - COMPLETE THEME
+//  🎨 STAYLY DESIGN SYSTEM — Light Premium SaaS Theme
+//  Exact colors from README design tokens
 // ═══════════════════════════════════════════════════════════════════════════
 
 class AppTheme {
-  // Primary Colors - Stayly Dark Theme
-  static const Color bg_dark = Color(0xFF0F1117);       // Main background
-  static const Color bg_card = Color(0xFF161B27);       // Card surface
-  static const Color bg_hover = Color(0xFF1C2333);      // Hover state
-  static const Color bg_input = Color(0xFF252731);      // Input background
-  static const Color border_dark = Color(0xFF262626);   // Border color
-  static const Color border_light = Color(0xFF404040);  // Light border
+  // ── Backgrounds ──────────────────────────────────────────────────────────
+  static const Color background     = Color(0xFFFCFAF8); // warm off-white canvas
+  static const Color backgroundAlt  = Color(0xFFF4F1EC); // secondary bg
+  static const Color surface        = Color(0xFFF5F3F0); // muted fills
+  static const Color card           = Color(0xFFFFFFFF); // white cards
+  static const Color sidebarBg      = Color(0xFFFFFFFF);
+  static const Color sidebarActive  = Color(0xFFF5F3EF);
 
-  // Text Colors
-  static const Color text_primary = Color(0xFFFFFFFF);    // White
-  static const Color text_secondary = Color(0xFFA1A1AA);  // Gray
-  static const Color text_muted = Color(0xFF71717A);      // Dark gray
+  // ── Text ─────────────────────────────────────────────────────────────────
+  static const Color textPrimary    = Color(0xFF172126);
+  static const Color textSecondary  = Color(0xFF45565E);
+  static const Color textMuted      = Color(0xFF606F76);
+  static const Color textOnPrimary  = Color(0xFFFCFAF8);
 
-  // Accent Colors (Stayly Purple)
-  static const Color accent_primary = Color(0xFF7C3AED);  // Purple
-  static const Color accent_success = Color(0xFF10B981);  // Green
-  static const Color accent_warning = Color(0xFFF59E0B);  // Amber
-  static const Color accent_danger = Color(0xFFEF4444);   // Red
-  static const Color accent_info = Color(0xFF3B82F6);     // Blue
-  static const Color accent_orange = Color(0xFFF97316);   // Orange
+  // ── Brand ─────────────────────────────────────────────────────────────────
+  static const Color primary        = Color(0xFF14545D); // deep teal
+  static const Color primaryGlow    = Color(0xFF30A69C); // gradient end
+  static const Color primaryHover   = Color(0xFF17646E);
+  static const Color primaryActive  = Color(0xFF10474F);
 
-  // Legacy aliases (for backwards compatibility)
-  static const Color primary = accent_primary;
-  static const Color primaryLight = accent_info;
-  static const Color primaryDark = Color(0xFF6D28D9);
-  static const Color accent = accent_success;
-  static const Color warning = accent_warning;
-  static const Color error = accent_danger;
-  static const Color surface = bg_input;
-  static const Color background = bg_dark;
-  static const Color card = bg_card;
-  static const Color cardBorder = border_dark;
-  static const Color textPrimary = text_primary;
-  static const Color textSecondary = text_secondary;
-  static const Color textMuted = text_muted;
-  static const Color sidebarBg = bg_dark;
-  static const Color sidebarSelected = bg_hover;
-  static const Color divider = border_dark;
+  // ── Accent / Status ───────────────────────────────────────────────────────
+  static const Color accent         = Color(0xFFF59847); // orange accent
+  static const Color success        = Color(0xFF2C9664);
+  static const Color warning        = Color(0xFFF59F0A);
+  static const Color error          = Color(0xFFDF3A3A);
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  📏 SPACING SCALE
-  // ═══════════════════════════════════════════════════════════════════════════
-  
-  static const double spacing_xs = 4;
-  static const double spacing_sm = 8;
-  static const double spacing_md = 12;
-  static const double spacing_lg = 16;
-  static const double spacing_xl = 20;
-  static const double spacing_2xl = 24;
-  static const double spacing_3xl = 32;
+  // ── Borders ───────────────────────────────────────────────────────────────
+  static const Color border         = Color(0xFFE2E7E9);
+  static const Color sidebarBorder  = Color(0xFFE7EBED);
+  static const Color cardBorder     = Color(0xFFE2E7E9);
+  static const Color divider        = Color(0xFFE2E7E9);
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  🔲 BORDER RADIUS
-  // ═══════════════════════════════════════════════════════════════════════════
+  // ── Legacy aliases ────────────────────────────────────────────────────────
+  static const Color primaryLight   = Color(0xFF30A69C);
+  static const Color primaryDark    = Color(0xFF10474F);
+  static const Color sidebarSelected = sidebarActive;
 
-  static const double radius_sm = 8;
-  static const double radius_md = 10;
-  static const double radius_lg = 12;
-  static const double radius_xl = 14;
-  static const double radius_2xl = 16;
-  static const double radius_pill = 20;
+  // ── Gradients ─────────────────────────────────────────────────────────────
+  static const LinearGradient primaryGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF14545D), Color(0xFF30A69C)],
+  );
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  ✨ SHADOWS
-  // ═══════════════════════════════════════════════════════════════════════════
+  static const LinearGradient backgroundGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFCFAF8), Color(0xFFF4F1EC)],
+  );
 
-  static const List<BoxShadow> shadow_sm = [
-    BoxShadow(
-      color: Color(0x0A000000),
-      blurRadius: 4,
-      offset: Offset(0, 2),
-    ),
+  static const LinearGradient cardGradient = LinearGradient(
+    begin: Alignment(0, -1),
+    end: Alignment(0.9, 1),
+    colors: [Color(0xFFFFFFFF), Color(0xFFFAF8F5)],
+  );
+
+  // ── Shadows ───────────────────────────────────────────────────────────────
+  static const List<BoxShadow> shadowXs = [
+    BoxShadow(color: Color(0x0A172126), blurRadius: 2, offset: Offset(0, 1)),
+  ];
+  static const List<BoxShadow> shadowSoft = [
+    BoxShadow(color: Color(0x0F172126), blurRadius: 8, spreadRadius: -2, offset: Offset(0, 2)),
+  ];
+  static const List<BoxShadow> shadowElegant = [
+    BoxShadow(color: Color(0x1A172126), blurRadius: 24, spreadRadius: -8, offset: Offset(0, 8)),
+  ];
+  static const List<BoxShadow> shadowGlow = [
+    BoxShadow(color: Color(0x0F14545D), blurRadius: 0, spreadRadius: 1),
+    BoxShadow(color: Color(0x5930A69C), blurRadius: 40, spreadRadius: -12, offset: Offset(0, 12)),
   ];
 
-  static const List<BoxShadow> shadow_md = [
-    BoxShadow(
-      color: Color(0x19000000),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-    ),
-  ];
+  // ── Radii ─────────────────────────────────────────────────────────────────
+  static const double radiusSmall  = 6.0;
+  static const double radiusMedium = 8.0;
+  static const double radiusLarge  = 12.0;
+  static const double radiusCard   = 16.0;
+  static const double radiusPill   = 999.0;
 
-  static const List<BoxShadow> shadow_lg = [
-    BoxShadow(
-      color: Color(0x33000000),
-      blurRadius: 24,
-      offset: Offset(0, 8),
-    ),
-  ];
+  // ── Spacing ───────────────────────────────────────────────────────────────
+  static const double space4  = 4;
+  static const double space6  = 6;
+  static const double space8  = 8;
+  static const double space10 = 10;
+  static const double space12 = 12;
+  static const double space16 = 16;
+  static const double space20 = 20;
+  static const double space24 = 24;
+  static const double space32 = 32;
 
-  static ThemeData get darkTheme {
+  // ── Material ThemeData ────────────────────────────────────────────────────
+  static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: bg_dark,
-      colorScheme: const ColorScheme.dark(
-        primary: accent_primary,
-        secondary: accent_success,
-        surface: bg_card,
-        background: bg_dark,
-        error: accent_danger,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
-        onSurface: text_primary,
-        onBackground: text_primary,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: background,
+      colorScheme: const ColorScheme.light(
+        primary: primary,
+        secondary: primaryGlow,
+        surface: card,
+        error: error,
+        onPrimary: textOnPrimary,
+        onSecondary: textOnPrimary,
+        onSurface: textPrimary,
         onError: Colors.white,
       ),
       fontFamily: 'Inter',
-      textTheme: const TextTheme(
-        displayLarge: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.w700,
-          color: text_primary,
-          height: 1.2,
+      cardTheme: CardThemeData(
+        color: card,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusCard),
+          side: const BorderSide(color: border),
         ),
-        displayMedium: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.w700,
-          color: text_primary,
-          height: 1.3,
-        ),
-        displaySmall: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: text_primary,
-          height: 1.4,
-        ),
-        headlineLarge: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: text_primary,
-          height: 1.4,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: text_primary,
-          height: 1.4,
-        ),
-        headlineSmall: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: text_primary,
-          height: 1.5,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: text_primary,
-        ),
-        titleMedium: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: text_primary,
-        ),
-        titleSmall: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-          color: text_secondary,
-        ),
-        bodyLarge: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-          color: text_primary,
-          height: 1.5,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          color: text_secondary,
-          height: 1.5,
-        ),
-        bodySmall: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-          color: text_muted,
-          height: 1.4,
-        ),
-        labelLarge: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: text_primary,
-          letterSpacing: 0.5,
-        ),
-        labelMedium: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: text_secondary,
-        ),
-        labelSmall: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: text_muted,
-          letterSpacing: 0.8,
-        ),
+        margin: EdgeInsets.zero,
       ),
-      // cardTheme: CardTheme(
-      //   color: bg_card,
-      //   elevation: 0,
-      //   shape: RoundedRectangleBorder(
-      //     borderRadius: BorderRadius.circular(radius_xl),
-      //     side: const BorderSide(color: border_dark),
-      //   ),
-      //   margin: EdgeInsets.zero,
-      // ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: bg_input,
+        fillColor: const Color(0xFFF4F1EC).withOpacity(0.6),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius_md),
-          borderSide: const BorderSide(color: border_dark),
+          borderRadius: BorderRadius.circular(radiusMedium),
+          borderSide: const BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius_md),
-          borderSide: const BorderSide(color: border_dark),
+          borderRadius: BorderRadius.circular(radiusMedium),
+          borderSide: const BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius_md),
-          borderSide: const BorderSide(color: accent_primary, width: 2),
+          borderRadius: BorderRadius.circular(radiusMedium),
+          borderSide: const BorderSide(color: primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius_md),
-          borderSide: const BorderSide(color: accent_danger),
+          borderRadius: BorderRadius.circular(radiusMedium),
+          borderSide: const BorderSide(color: error),
         ),
-        labelStyle: const TextStyle(color: text_secondary, fontSize: 14),
-        hintStyle: const TextStyle(color: text_muted, fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMedium),
+          borderSide: const BorderSide(color: error, width: 1.5),
+        ),
+        labelStyle: const TextStyle(color: textMuted, fontSize: 14, fontWeight: FontWeight.w500),
+        hintStyle: TextStyle(color: textMuted.withOpacity(0.7), fontSize: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        isDense: true,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: accent_primary,
-          foregroundColor: Colors.white,
+          backgroundColor: primary,
+          foregroundColor: textOnPrimary,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius_md)),
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-            letterSpacing: 0.5,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusLarge)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: text_primary,
-          side: const BorderSide(color: border_dark),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius_md)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          foregroundColor: textPrimary,
+          side: const BorderSide(color: border),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: border_dark, thickness: 1),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: bg_dark,
-        elevation: 0,
-        titleTextStyle: TextStyle(
-          color: text_primary,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: primary,
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
-        iconTheme: IconThemeData(color: text_secondary),
-        centerTitle: false,
+      ),
+      dividerTheme: const DividerThemeData(color: border, thickness: 1),
+      dialogTheme: DialogThemeData(
+        backgroundColor: card,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusCard),
+          side: const BorderSide(color: border),
+        ),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: background,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          color: textPrimary, fontSize: 20, fontWeight: FontWeight.w600,
+        ),
+        iconTheme: IconThemeData(color: textMuted),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: MaterialStateProperty.resolveWith((s) =>
+          s.contains(MaterialState.selected) ? primary : Colors.transparent),
+        checkColor: MaterialStateProperty.all(textOnPrimary),
+        side: const BorderSide(color: border, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: MaterialStateProperty.resolveWith((s) =>
+          s.contains(MaterialState.selected) ? textOnPrimary : textMuted),
+        trackColor: MaterialStateProperty.resolveWith((s) =>
+          s.contains(MaterialState.selected) ? primary : surface),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: textPrimary,
+        contentTextStyle: const TextStyle(color: textOnPrimary, fontSize: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusLarge)),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
+
+  // Keep darkTheme for backward compat
+  static ThemeData get darkTheme => lightTheme;
 }
