@@ -89,40 +89,40 @@ class _LoginViewState extends State<_LoginView> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            width: 72.w,
-                            height: 72.w,
+                            width: 72,
+                            height: 72,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                   color: AppTheme.primary.withOpacity(0.3)),
                             ),
 
-                            child:Image.asset("assets/images/logo_new.png",height: 100.h,width: 100.w,)
+                            child:Image.asset("assets/images/logo_new.png",height: 80,width: 100,)
                           ),
-                          SizedBox(height: 24.h),
-                          Text(
+                          const SizedBox(height: 24),
+                          const   Text(
                             'HotelAdmin',
                             style: TextStyle(
                               color: AppTheme.border,
-                              fontSize: 32.sp,
+                              fontSize: 32,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.5,
                             ),
                           ),
-                          SizedBox(height: 8.h),
-                          Text(
+                          const SizedBox(height: 8),
+                          const Text(
                             'نظام إدارة الحجوزات الفندقية',
                             style: TextStyle(
                               color: AppTheme.textSecondary,
-                              fontSize: 15.sp,
+                              fontSize: 15,
                             ),
                           ),
-                          SizedBox(height: 60.h),
-                          _StatBadge(label: 'Cities', icon: Icons.location_city),
-                          SizedBox(height: 16.h),
-                          _StatBadge(label: 'Hotels', icon: Icons.hotel),
-                          SizedBox(height: 16.h),
-                          _StatBadge(label: 'Rooms', icon: Icons.bed_rounded),
+                          const SizedBox(height: 60),
+                          const  _StatBadge(label: 'Cities', icon: Icons.location_city),
+                          const SizedBox(height: 16),
+                          const   _StatBadge(label: 'Hotels', icon: Icons.hotel),
+                          const SizedBox(height: 16),
+                          const   _StatBadge(label: 'Rooms', icon: Icons.bed_rounded),
                         ],
                       ),
                     ),
@@ -137,35 +137,35 @@ class _LoginViewState extends State<_LoginView> {
                 color: AppTheme.surface,
                 child: Center(
                   child: Container(
-                    constraints: BoxConstraints(maxWidth: 420.w),
-                    padding: EdgeInsets.all(48.w),
+                    constraints: BoxConstraints(maxWidth: 420),
+                    padding: EdgeInsets.all(48),
                     child: Form(
                       key: _formKey,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const  Text(
                             'مرحباً بعودتك',
                             style: TextStyle(
                               color: AppTheme.textPrimary,
-                              fontSize: 28.sp,
+                              fontSize: 28,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          SizedBox(height: 8.h),
-                          Text(
+                          const SizedBox(height: 8),
+                          const   Text(
                             'سجّل دخولك إلى حساب الإدارة',
                             style: TextStyle(
-                                color: AppTheme.textSecondary, fontSize: 14.sp),
+                                color: AppTheme.textSecondary, fontSize: 14),
                           ),
-                          SizedBox(height: 40.h),
-                          Text('البريد الإلكتروني',
+                          const SizedBox(height: 40),
+                          const   Text('البريد الإلكتروني',
                               style: TextStyle(
                                   color: AppTheme.textSecondary,
-                                  fontSize: 13.sp,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w500)),
-                          SizedBox(height: 8.h),
+                          const SizedBox(height: 8),
                           TextFormField(
                             controller: _emailCtrl,
                             keyboardType: TextInputType.emailAddress,
@@ -181,13 +181,13 @@ class _LoginViewState extends State<_LoginView> {
                               return null;
                             },
                           ),
-                          SizedBox(height: 20.h),
-                          Text('كلمة المرور',
+                          const SizedBox(height: 20),
+                          const   Text('كلمة المرور',
                               style: TextStyle(
                                   color: AppTheme.textSecondary,
-                                  fontSize: 13.sp,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w500)),
-                          SizedBox(height: 8.h),
+                          const SizedBox(height: 8),
                           TextFormField(
                             controller: _passCtrl,
                             obscureText: _obscurePass,
@@ -214,20 +214,20 @@ class _LoginViewState extends State<_LoginView> {
                             },
                             onFieldSubmitted: (_) => _submit(context),
                           ),
-                          SizedBox(height: 32.h),
+                          const SizedBox(height: 32),
                           BlocBuilder<AuthCubit, AuthState>(
                             builder: (context, state) {
                               final isLoading = state is AuthLoading;
                               return SizedBox(
                                 width: double.infinity,
-                                height: 48.h,
+                                height: 48,
                                 child: ElevatedButton(
                                   onPressed:
                                       isLoading ? null : () => _submit(context),
                                   child: isLoading
-                                      ? SizedBox(
-                                          width: 20.w,
-                                          height: 20.w,
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
                                           child: const CircularProgressIndicator(
                                             strokeWidth: 2,
                                             color: Colors.white,
@@ -260,8 +260,8 @@ class _StatBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 240.w,
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
+      width: 240,
+      padding:const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
         color: AppTheme.card.withOpacity(0.5),
         borderRadius: BorderRadius.circular(12),
@@ -269,14 +269,14 @@ class _StatBadge extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppTheme.primary, size: 20.sp),
-          SizedBox(width: 12.w),
+          Icon(icon, color: AppTheme.primary, size: 20),
+          const SizedBox(width: 12),
           Text(label,
-              style: TextStyle(color: AppTheme.textPrimary, fontSize: 14.sp)),
+              style: TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
           const Spacer(),
           Container(
-            width: 8.w,
-            height: 8.w,
+            width: 8,
+            height: 8,
             decoration: const BoxDecoration(
               color: AppTheme.accent,
               shape: BoxShape.circle,

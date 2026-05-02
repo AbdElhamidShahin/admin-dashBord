@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:admin_dashboard/core/theme/app_theme.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -25,7 +24,10 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 640;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 640;
+    // Use plain responsive values — .sp with 1440 designSize crushes fonts on mobile
+    final titleFontSize = isMobile ? 24.0 : 34.0;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -45,7 +47,7 @@ class PageHeader extends StatelessWidget {
           title,
           style: TextStyle(
             color: AppTheme.textPrimary,
-            fontSize: isMobile ? 28.sp : 34.sp,
+            fontSize: titleFontSize,
             fontWeight: FontWeight.w400,
             fontFamily: 'Merriweather',
             height: 1.15,
@@ -800,7 +802,7 @@ Future<bool?> showDeleteConfirmDialog(BuildContext context, String name) {
           ),
           child: const Text('حذف'),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 4), 
       ],
     ),
   );

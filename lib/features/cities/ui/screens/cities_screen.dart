@@ -64,7 +64,7 @@ class _CitiesView extends StatelessWidget {
                   onPressed: () => _showForm(context),
                 ),
               ),
-              SizedBox(height: 24.h),
+              const SizedBox(height: 24),
               Expanded(
                 child: BlocBuilder<CitiesCubit, CitiesState>(
                   builder: (context, state) {
@@ -148,31 +148,37 @@ class _CitiesTable extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: EdgeInsets.all(16.w),
+            padding: const EdgeInsets.all(16),
             child: Text(
               '${cities.length} cities',
               style: TextStyle(
-                  color: AppTheme.textSecondary, fontSize: 13.sp),
+                  color: AppTheme.textSecondary, fontSize: 13),
             ),
           ),
           const Divider(height: 1, color: AppTheme.cardBorder),
           SingleChildScrollView(
-            child: Table(
-                columnWidths: const {
-                  0: FixedColumnWidth(56),
-                  1: FlexColumnWidth(2),
-                  2: FlexColumnWidth(3),
-                  3: FlexColumnWidth(1.5),
-                  4: FlexColumnWidth(1.5),
-                  5: FixedColumnWidth(120),
-                },
-                children: [
-                  _buildHeader(),
-                  ...cities.map((city) => _buildRow(context, city)),
-                ],
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 600),
+              child: SingleChildScrollView(
+                child: Table(
+                    columnWidths: const {
+                      0: FixedColumnWidth(56),
+                      1: FlexColumnWidth(2),
+                      2: FlexColumnWidth(3),
+                      3: FlexColumnWidth(1.5),
+                      4: FlexColumnWidth(1.5),
+                      5: FixedColumnWidth(120),
+                    },
+                    children: [
+                      _buildHeader(),
+                      ...cities.map((city) => _buildRow(context, city)),
+                    ],
+                ),
+              ),
+            ),
           ),
-    ),
-    ]),
+        ]),
       );
   }
 
@@ -320,8 +326,8 @@ class _CityFormDialogState extends State<_CityFormDialog> {
         side: const BorderSide(color: AppTheme.cardBorder),
       ),
       child: Container(
-        width: 480.w,
-        padding: EdgeInsets.all(24.w),
+        width: 480,
+        padding: const EdgeInsets.all(24),
         child: Form(
           key: _formKey,
           child: Column(
@@ -334,7 +340,7 @@ class _CityFormDialogState extends State<_CityFormDialog> {
                     _isEdit ? 'Edit City' : 'إضافة مدينة',
                     style: TextStyle(
                       color: AppTheme.textPrimary,
-                      fontSize: 18.sp,
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -345,13 +351,13 @@ class _CityFormDialogState extends State<_CityFormDialog> {
                   ),
                 ],
               ),
-              SizedBox(height: 24.h),
+              const SizedBox(height: 24),
               Text('City Name',
                   style: TextStyle(
                       color: AppTheme.textSecondary,
-                      fontSize: 13.sp,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500)),
-              SizedBox(height: 8.h),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _nameCtrl,
                 style: const TextStyle(color: AppTheme.textPrimary),
@@ -361,7 +367,7 @@ class _CityFormDialogState extends State<_CityFormDialog> {
                   return null;
                 },
               ),
-              SizedBox(height: 20.h),
+              const SizedBox(height: 20),
               ImagePickerWidget(
                 label: 'City Image',
                 existingUrl: widget.city?.imageUrl,
@@ -370,7 +376,7 @@ class _CityFormDialogState extends State<_CityFormDialog> {
                   _imageExtension = ext;
                 },
               ),
-              SizedBox(height: 28.h),
+              const SizedBox(height: 28),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -379,7 +385,7 @@ class _CityFormDialogState extends State<_CityFormDialog> {
                     isOutlined: true,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  SizedBox(width: 12.w),
+                  const SizedBox(width: 12),
                   AppButton(
                     label: _isEdit ? 'Update City' : 'Create City',
                     icon: _isEdit ? Icons.save_outlined : Icons.add,

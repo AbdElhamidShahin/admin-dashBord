@@ -21,6 +21,7 @@ class HotelAdminApp extends StatelessWidget {
       designSize: const Size(1440, 900),
       minTextAdapt: true,
       splitScreenMode: true,
+      useInheritedMediaQuery: true,
       builder: (_, __) => MaterialApp.router(
         title: 'Hotel Admin',
         debugShowCheckedModeBanner: false,

@@ -17,10 +17,10 @@ class MobileLayout extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       // Sidebar exposed as swipe-able Drawer
-      drawer: Drawer(
+      drawer:const Drawer(
         backgroundColor: AppTheme.sidebarBg,
         width: 260,
-        child: const AppSidebar(
+        child:  AppSidebar(
           collapsed: false,
           isDrawer: true,
         ),

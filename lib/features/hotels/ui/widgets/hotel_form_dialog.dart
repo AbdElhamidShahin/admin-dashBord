@@ -113,37 +113,37 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: AppTheme.card,
-      insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         side: const BorderSide(color: AppTheme.border),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 580.w, maxHeight: 0.9.sh),
+        constraints: BoxConstraints(maxWidth: 580, maxHeight: 660),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           // ── Header ──────────────────────────────────────────────────────
           Padding(
-            padding: EdgeInsets.fromLTRB(24.w, 20.h, 12.w, 0),
+            padding: EdgeInsets.fromLTRB(24, 20, 12, 0),
             child: Row(children: [
               Container(
-                width: 36.w, height: 36.w,
+                width: 36, height: 36,
                 decoration: BoxDecoration(
                   gradient: AppTheme.primaryGradient,
                   borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
                 ),
-                child: Icon(Icons.hotel_rounded, color: AppTheme.textOnPrimary, size: 18.sp),
+                child: Icon(Icons.hotel_rounded, color: AppTheme.textOnPrimary, size: 18),
               ),
-              SizedBox(width: 12.w),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(
                     _isEdit ? 'تعديل الفندق' : 'إضافة فندق جديد',
                     style: TextStyle(color: AppTheme.textPrimary,
-                        fontSize: 16.sp, fontWeight: FontWeight.w600),
+                        fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   Text(
                     _isEdit ? 'تعديل بيانات الفندق الحالي' : 'أضف فندقاً جديداً لمحفظتك',
-                    style: TextStyle(color: AppTheme.textMuted, fontSize: 12.sp),
+                    style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
                   ),
                 ]),
               ),
@@ -157,7 +157,7 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
           // ── Form ────────────────────────────────────────────────────────
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 4.h),
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 4),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -165,7 +165,7 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                   children: [
                     // صور الفندق
                     _SectionLabel('صور الفندق'),
-                    SizedBox(height: 8.h),
+                    const SizedBox(height: 8),
                     MultiImagePickerWidget(
                       label: 'اختر صوراً للفندق',
                       existingUrls: widget.hotel?.mainImages ?? [],
@@ -174,11 +174,11 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                         _newExts   = exts;
                       }),
                     ),
-                    SizedBox(height: 20.h),
+                    const SizedBox(height: 20),
 
                     // المدينة
                     _SectionLabel('المدينة *'),
-                    SizedBox(height: 8.h),
+                    const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       value: _selectedCityId,
                       decoration: const InputDecoration(
@@ -191,11 +191,11 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                       onChanged: (v) => setState(() => _selectedCityId = v),
                       validator: (v) => v == null ? 'يرجى اختيار المدينة' : null,
                     ),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
 
                     // اسم الفندق
                     _SectionLabel('اسم الفندق *'),
-                    SizedBox(height: 8.h),
+                    const SizedBox(height: 8),
                     TextFormField(
                       controller: _nameCtrl,
                       decoration: const InputDecoration(
@@ -205,11 +205,11 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                       validator: (v) =>
                           (v == null || v.trim().isEmpty) ? 'اسم الفندق مطلوب' : null,
                     ),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
 
                     // الوصف
                     _SectionLabel('وصف الفندق'),
-                    SizedBox(height: 8.h),
+                    const SizedBox(height: 8),
                     TextFormField(
                       controller: _descCtrl,
                       maxLines: 3,
@@ -218,14 +218,14 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                         alignLabelWithHint: true,
                       ),
                     ),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
 
                     // السعر والعنوان
                     Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           _SectionLabel('السعر يبدأ من (\$)'),
-                          SizedBox(height: 8.h),
+                          const SizedBox(height: 8),
                           TextFormField(
                             controller: _priceCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -236,11 +236,11 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                           ),
                         ]),
                       ),
-                      SizedBox(width: 12.w),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           _SectionLabel('التقييم (1-5)'),
-                          SizedBox(height: 8.h),
+                          const SizedBox(height: 8),
                           TextFormField(
                             controller: _ratingCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -261,11 +261,11 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                         ]),
                       ),
                     ]),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
 
                     // العنوان
                     _SectionLabel('العنوان'),
-                    SizedBox(height: 8.h),
+                    const SizedBox(height: 8),
                     TextFormField(
                       controller: _addressCtrl,
                       decoration: const InputDecoration(
@@ -273,14 +273,14 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                         prefixIcon: Icon(Icons.place_outlined, size: 18),
                       ),
                     ),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
 
                     // المرافق
                     _SectionLabel('المرافق المتاحة'),
-                    SizedBox(height: 10.h),
+                    const SizedBox(height: 10),
                     Wrap(
-                      spacing: 8.w,
-                      runSpacing: 6.h,
+                      spacing: 8,
+                      runSpacing: 6,
                       children: _amenities.entries.map((e) {
                         final labels = {
                           'wifi':          'واي فاي',
@@ -296,11 +296,11 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                         );
                       }).toList(),
                     ),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
 
                     // رابط الموقع
                     _SectionLabel('رابط الموقع على الخريطة'),
-                    SizedBox(height: 8.h),
+                    const SizedBox(height: 8),
                     TextFormField(
                       controller: _locationCtrl,
                       decoration: const InputDecoration(
@@ -308,7 +308,7 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                         prefixIcon: Icon(Icons.map_outlined, size: 18),
                       ),
                     ),
-                    SizedBox(height: 24.h),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -316,7 +316,7 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
           ),
           // ── Actions ─────────────────────────────────────────────────────
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: AppTheme.border)),
             ),
@@ -325,13 +325,13 @@ class _HotelFormDialogState extends State<HotelFormDialog> {
                 onPressed: () => Navigator.of(context).pop(),
                 child: const Text('إلغاء'),
               ),
-              SizedBox(width: 10.w),
+              const SizedBox(width: 10),
               ElevatedButton(
                 onPressed: _isLoading ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primary,
                   foregroundColor: AppTheme.textOnPrimary,
-                  padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 11.h),
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 11),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
                   ),

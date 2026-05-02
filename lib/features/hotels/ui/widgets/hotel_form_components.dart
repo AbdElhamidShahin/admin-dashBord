@@ -12,7 +12,7 @@ class FormSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 24.h),
+      padding: EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -20,14 +20,14 @@ class FormSection extends StatelessWidget {
             title,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 14.sp,
+              fontSize: 14,
               color: AppTheme.primary,
             ),
           ),
           const Divider(),
-          SizedBox(height: 12.h),
+          const SizedBox(height: 12),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: child,
           ),
         ],
@@ -48,19 +48,19 @@ class HotelDetailsFields extends StatelessWidget {
           controller: controllers.name,
           decoration: const InputDecoration(labelText: 'اسم الفندق *'),
         ),
-        SizedBox(height: 12.h),
+        const SizedBox(height: 12),
         // إضافة حقل الفئة (Category)
         TextFormField(
           controller: controllers.category,
           decoration: const InputDecoration(labelText: 'الفئة (مثلاً: Popular, Luxury)'),
         ),
-        SizedBox(height: 12.h),
+        const SizedBox(height: 12),
         TextFormField(
           controller: controllers.desc,
           decoration: const InputDecoration(labelText: 'الوصف'),
           maxLines: 3,
         ),
-        SizedBox(height: 12.h),
+        const SizedBox(height: 12),
         TextFormField(
           controller: controllers.price,
           decoration: const InputDecoration(labelText: 'السعر يبدأ من (\$)'),
@@ -83,8 +83,8 @@ class AmenitiesGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 20.w,
-      runSpacing: 10.h,
+      spacing: 20,
+      runSpacing: 10,
       children: amenities.entries.map((entry) {
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -96,7 +96,7 @@ class AmenitiesGrid extends StatelessWidget {
             ),
             Text(
               _getAmenityLabel(entry.key),
-              style: TextStyle(fontSize: 12.sp),
+              style: TextStyle(fontSize: 12),
             ),
           ],
         );
@@ -152,7 +152,7 @@ class HotelRatingFields extends StatelessWidget {
             keyboardType: TextInputType.number,
           ),
         ),
-        SizedBox(width: 15.w),
+        const SizedBox(width: 15),
         Expanded(
           child: TextFormField(
             controller: controllers.reviewCount,
@@ -180,7 +180,7 @@ class HotelLocationFields extends StatelessWidget {
             prefixIcon: Icon(Icons.link),
           ),
         ),
-        SizedBox(height: 12.h),
+        const SizedBox(height: 12),
         // إضافة حقول الإحداثيات في صف واحد
         Row(
           children: [
@@ -191,7 +191,7 @@ class HotelLocationFields extends StatelessWidget {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
             ),
-            SizedBox(width: 12.w),
+            const SizedBox(width: 12),
             Expanded(
               child: TextFormField(
                 controller: controllers.lng,
@@ -201,7 +201,7 @@ class HotelLocationFields extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 12.h),
+        const SizedBox(height: 12),
         TextFormField(
           controller: controllers.address,
           decoration: const InputDecoration(labelText: 'العنوان بالتفصيل'),

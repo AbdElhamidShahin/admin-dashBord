@@ -142,13 +142,13 @@ class _BookingsViewState extends State<_BookingsView> {
       child: Scaffold(
         backgroundColor: AppTheme.background,
         body: Padding(
-          padding: EdgeInsets.all(28.w),
+          padding: const EdgeInsets.all(24),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const PageHeader(
                 title: 'الحجوزات',
                 subtitle: 'جميع الحجوزات مع بيانات الضيوف'),
-            SizedBox(height: 20.h),
+            const SizedBox(height: 20),
             Expanded(
               child: BlocBuilder<BookingsCubit, BookingsState>(
                 builder: (ctx, state) {
@@ -176,14 +176,17 @@ class _BookingsViewState extends State<_BookingsView> {
                       // ── Toolbar ─────────────────────────────────────────
                       Padding(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 16.w, vertical: 12.h),
-                        child: Wrap(
-                          spacing: 10.w,
-                          runSpacing: 8.h,
+                            horizontal: 16, vertical: 12),
+                        child: LayoutBuilder(
+                          builder: (context, bc) {
+                            final isMobile = bc.maxWidth < 600;
+                            return Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             SizedBox(
-                              width: 210.w,
+                              width: isMobile ? double.infinity : 210,
                               child: TextField(
                                 controller: _search,
                                 style: const TextStyle(
@@ -248,8 +251,10 @@ class _BookingsViewState extends State<_BookingsView> {
                             Text('${filtered.length} حجز',
                                 style: TextStyle(
                                     color: AppTheme.textSecondary,
-                                    fontSize: 12.sp)),
+                                    fontSize: 12)),
                           ],
+                            );
+                          },
                         ),
                       ),
                       const Divider(height: 1, color: AppTheme.cardBorder),
@@ -263,7 +268,10 @@ class _BookingsViewState extends State<_BookingsView> {
                                 SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
                                   child: SingleChildScrollView(
-                                    child: _Table(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                          minWidth: 860),
+                                      child: _Table(
                                       bookings: paged,
                                       sortField: _sortField,
                                       sortAsc: _sortAsc,
@@ -283,6 +291,7 @@ class _BookingsViewState extends State<_BookingsView> {
                                               .deleteBooking(b.id);
                                         }
                                       },
+                                    ),
                                     ),
                                   ),
                                 ),
@@ -464,22 +473,22 @@ class _DetailModal extends StatelessWidget {
         side: const BorderSide(color: AppTheme.cardBorder),
       ),
       child: Container(
-        width: 520.w,
-        constraints: BoxConstraints(maxHeight: 0.85.sh),
+        width: 520,
+        constraints: const BoxConstraints(maxHeight: 700),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(24.w, 20.h, 12.w, 0),
+            padding: EdgeInsets.fromLTRB(24, 20, 12, 0),
             child: Row(children: [
               Container(
-                width: 36.w,
-                height: 36.w,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                     color: AppTheme.primary.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(9)),
                 child: Icon(Icons.receipt_long_rounded,
-                    color: AppTheme.primary, size: 18.sp),
+                    color: AppTheme.primary, size: 18),
               ),
-              SizedBox(width: 12.w),
+              const SizedBox(width: 12),
               Expanded(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,12 +496,12 @@ class _DetailModal extends StatelessWidget {
                     Text('تفاصيل الحجز',
                         style: TextStyle(
                             color: AppTheme.textPrimary,
-                            fontSize: 16.sp,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600)),
                     Text(
                         '#${_safe(booking.id, max: 12, fallback: booking.id).toUpperCase()}',
                         style:
-                            TextStyle(color: AppTheme.textMuted, fontSize: 11.sp),
+                            TextStyle(color: AppTheme.textMuted, fontSize: 11),
                         overflow: TextOverflow.ellipsis),
                   ])),
               IconButton(
@@ -503,14 +512,14 @@ class _DetailModal extends StatelessWidget {
           const Divider(color: AppTheme.cardBorder),
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(24.w),
+              padding: const EdgeInsets.all(24),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _Sect(title: 'معلومات الضيف', rows: [
                       _InfoRow(label: 'اسم الضيف', value: _guestName(booking)),
                     ]),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
                     _Sect(title: 'معلومات الحجز', rows: [
                       _InfoRow(label: 'الفندق', value: _safe(booking.hotelName)),
                       _InfoRow(label: 'رقم الغرفة', value: _safe(booking.roomId)),
@@ -525,7 +534,7 @@ class _DetailModal extends StatelessWidget {
                           value:
                               '\$${booking.totalAmount.toStringAsFixed(2)}'),
                     ]),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
                     _Sect(title: 'معلومات الدفع', rows: [
                       _InfoRow(
                           label: 'طريقة الدفع',
@@ -534,10 +543,10 @@ class _DetailModal extends StatelessWidget {
                           label: 'تاريخ الإنشاء',
                           value: fmt.format(booking.createdAt)),
                     ]),
-                    SizedBox(height: 16.h),
+                    const SizedBox(height: 16),
                     Row(children: [
                       _BookingBadge(status: booking.status),
-                      SizedBox(width: 8.w),
+                      const SizedBox(width: 8),
                       _PayBadge(status: booking.paymentStatus),
                     ]),
                   ]),
@@ -559,10 +568,10 @@ class _Sect extends StatelessWidget {
       Text(title,
           style: TextStyle(
               color: AppTheme.textMuted,
-              fontSize: 11.sp,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.8)),
-      SizedBox(height: 10.h),
+      const SizedBox(height: 10),
       Container(
         decoration: BoxDecoration(
             color: AppTheme.surface,
@@ -590,18 +599,18 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
-            width: 130.w,
+            width: 130,
             child: Text(label,
                 style: TextStyle(
-                    color: AppTheme.textMuted, fontSize: 12.sp))),
+                    color: AppTheme.textMuted, fontSize: 12))),
         Expanded(
             child: Text(value,
                 style: TextStyle(
                     color: AppTheme.textPrimary,
-                    fontSize: 13.sp,
+                    fontSize: 13,
                     fontWeight: FontWeight.w500))),
       ]),
     );
@@ -730,11 +739,11 @@ class _Pager extends StatelessWidget {
     final wCount = (pages - wStart).clamp(0, 5);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(children: [
         Text(total > 0 ? 'عرض $s–$e من $total' : 'لا نتائج',
             style: TextStyle(
-                color: AppTheme.textSecondary, fontSize: 12.sp)),
+                color: AppTheme.textSecondary, fontSize: 12)),
         const Spacer(),
         Row(children: [
           _PB(l: '‹', en: current > 0, onTap: () => onChange(current - 1)),

@@ -96,7 +96,7 @@ class _UsersViewState extends State<_UsersView> {
       child: Scaffold(
         backgroundColor: AppTheme.background,
         body: Padding(
-          padding: EdgeInsets.all(28.w),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -104,7 +104,7 @@ class _UsersViewState extends State<_UsersView> {
                 title: 'المستخدمون',
                 subtitle: 'إدارة المستخدمين المسجلين وصلاحياتهم',
               ),
-              SizedBox(height: 20.h),
+              const SizedBox(height: 20),
               Expanded(
                 child: BlocBuilder<UsersCubit, UsersState>(
                   builder: (context, state) {
@@ -133,11 +133,48 @@ class _UsersViewState extends State<_UsersView> {
                         .where((u) => u.role == 'viewer')
                         .length;
 
-                    return Column(
+                    return LayoutBuilder(
+                      builder: (ctx2, bc) {
+                      final isMobile = bc.maxWidth < 600;
+                      return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Stat cards
-                        Row(
+                        // Stat cards — Wrap on mobile, Row on desktop
+                        if (isMobile)
+                          Column(
+                            children: [
+                              _UserStatCard(
+                                label: 'إجمالي المستخدمين',
+                                value: allUsers.length.toString(),
+                                icon: Icons.people_rounded,
+                                color: AppTheme.primary,
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _UserStatCardRaw(
+                                      label: 'المشرفون',
+                                      value: admins.toString(),
+                                      icon: Icons.admin_panel_settings_rounded,
+                                      color: AppTheme.warning,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _UserStatCardRaw(
+                                      label: 'المشاهدون',
+                                      value: viewers.toString(),
+                                      icon: Icons.visibility_rounded,
+                                      color: AppTheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          )
+                        else
+                          Row(
                           children: [
                             _UserStatCard(
                               label: 'إجمالي المستخدمين',
@@ -145,14 +182,14 @@ class _UsersViewState extends State<_UsersView> {
                               icon: Icons.people_rounded,
                               color: AppTheme.primary,
                             ),
-                            SizedBox(width: 16.w),
+                            const SizedBox(width: 16),
                             _UserStatCard(
                               label: 'المشرفون',
                               value: admins.toString(),
                               icon: Icons.admin_panel_settings_rounded,
                               color: AppTheme.warning,
                             ),
-                            SizedBox(width: 16.w),
+                            const SizedBox(width: 16),
                             _UserStatCard(
                               label: 'المشاهدون',
                               value: viewers.toString(),
@@ -161,7 +198,7 @@ class _UsersViewState extends State<_UsersView> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 20.h),
+                        const SizedBox(height: 20),
                         // Table card
                         Expanded(
                           child: SectionContainer(
@@ -171,11 +208,21 @@ class _UsersViewState extends State<_UsersView> {
                               children: [
                                 // Toolbar
                                 Padding(
-                                  padding: EdgeInsets.all(16.w),
-                                  child: Row(
+                                  padding: const EdgeInsets.all(16),
+                                  child: LayoutBuilder(
+                                    builder: (context, tbc) {
+                                      final isMobileToolbar =
+                                          tbc.maxWidth < 500;
+                                      return Wrap(
+                                    runSpacing: 8,
+                                    spacing: 12,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
                                     children: [
                                       SizedBox(
-                                        width: 220.w,
+                                        width: isMobileToolbar
+                                            ? double.infinity
+                                            : 220,
                                         child: TextField(
                                           controller: _searchCtrl,
                                           style: const TextStyle(
@@ -200,10 +247,10 @@ class _UsersViewState extends State<_UsersView> {
                                           }),
                                         ),
                                       ),
-                                      SizedBox(width: 12.w),
+                                      const SizedBox(width: 12),
                                       Container(
                                         padding: EdgeInsets.symmetric(
-                                          horizontal: 12.w,
+                                          horizontal: 12,
                                         ),
                                         decoration: BoxDecoration(
                                           color: AppTheme.surface,
@@ -235,7 +282,7 @@ class _UsersViewState extends State<_UsersView> {
                                                 child: Text(
                                                   'كل الأدوار',
                                                   style: TextStyle(
-                                                    fontSize: 13.sp,
+                                                    fontSize: 13,
                                                   ),
                                                 ),
                                               ),
@@ -244,7 +291,7 @@ class _UsersViewState extends State<_UsersView> {
                                                 child: Text(
                                                   'مشرف',
                                                   style: TextStyle(
-                                                    fontSize: 13.sp,
+                                                    fontSize: 13,
                                                   ),
                                                 ),
                                               ),
@@ -253,7 +300,7 @@ class _UsersViewState extends State<_UsersView> {
                                                 child: Text(
                                                   'مشاهد',
                                                   style: TextStyle(
-                                                    fontSize: 13.sp,
+                                                    fontSize: 13,
                                                   ),
                                                 ),
                                               ),
@@ -270,13 +317,13 @@ class _UsersViewState extends State<_UsersView> {
                                         '${filtered.length} users',
                                         style: TextStyle(
                                           color: AppTheme.textSecondary,
-                                          fontSize: 12.sp,
+                                          fontSize: 12,
                                         ),
                                       ),
-                                      SizedBox(width: 12.w),
+                                      const SizedBox(width: 12),
                                       Container(
                                         padding: EdgeInsets.symmetric(
-                                          horizontal: 10.w,
+                                          horizontal: 10,
                                         ),
                                         decoration: BoxDecoration(
                                           color: AppTheme.surface,
@@ -302,7 +349,7 @@ class _UsersViewState extends State<_UsersView> {
                                                     child: Text(
                                                       '$n / page',
                                                       style: TextStyle(
-                                                        fontSize: 13.sp,
+                                                        fontSize: 13,
                                                       ),
                                                     ),
                                                   ),
@@ -316,6 +363,8 @@ class _UsersViewState extends State<_UsersView> {
                                         ),
                                       ),
                                     ],
+                                      );
+                                    },
                                   ),
                                 ),
                                 const Divider(
@@ -332,23 +381,33 @@ class _UsersViewState extends State<_UsersView> {
                                       : Stack(
                                           children: [
                                             SingleChildScrollView(
-                                              child: _UsersTable(
-                                                users: _currentUsers(filtered),
-                                                onView: (u) =>
-                                                    _showUserModal(context, u),
-                                                onDelete: (u) async {
-                                                  final confirm =
-                                                      await showDeleteConfirmDialog(
+                                              scrollDirection: Axis.horizontal,
+                                              child: ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(
+                                                        minWidth: 640),
+                                                child: SingleChildScrollView(
+                                                  child: _UsersTable(
+                                                    users: _currentUsers(
+                                                        filtered),
+                                                    onView: (u) =>
+                                                        _showUserModal(
+                                                            context, u),
+                                                    onDelete: (u) async {
+                                                      final confirm =
+                                                          await showDeleteConfirmDialog(
                                                         context,
                                                         u.fullName,
                                                       );
-                                                  if (confirm == true &&
-                                                      context.mounted) {
-                                                    context
-                                                        .read<UsersCubit>()
-                                                        .deleteUser(u.id);
-                                                  }
-                                                },
+                                                      if (confirm == true &&
+                                                          context.mounted) {
+                                                        context
+                                                            .read<UsersCubit>()
+                                                            .deleteUser(u.id);
+                                                      }
+                                                    },
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                             if (state is UserActionLoading)
@@ -374,6 +433,8 @@ class _UsersViewState extends State<_UsersView> {
                         ),
                       ],
                     );
+                      }, // end LayoutBuilder builder
+                    ); // end LayoutBuilder
                   },
                 ),
               ),
@@ -565,8 +626,8 @@ class _UserDetailModal extends StatelessWidget {
         side: const BorderSide(color: AppTheme.cardBorder),
       ),
       child: Container(
-        width: 460.w,
-        padding: EdgeInsets.all(24.w),
+        width: 460,
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -574,8 +635,8 @@ class _UserDetailModal extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 44.w,
-                  height: 44.w,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
                     color: AppTheme.primary.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(50),
@@ -588,12 +649,12 @@ class _UserDetailModal extends StatelessWidget {
                       style: TextStyle(
                         color: AppTheme.primary,
                         fontWeight: FontWeight.w700,
-                        fontSize: 20.sp,
+                        fontSize: 20,
                       ),
                     ),
                   ),
                 ),
-                SizedBox(width: 14.w),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -602,7 +663,7 @@ class _UserDetailModal extends StatelessWidget {
                         user.fullName,
                         style: TextStyle(
                           color: AppTheme.textPrimary,
-                          fontSize: 16.sp,
+                          fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -617,9 +678,9 @@ class _UserDetailModal extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 20.h),
+            const SizedBox(height: 20),
             const Divider(color: AppTheme.cardBorder),
-            SizedBox(height: 16.h),
+            const SizedBox(height: 16),
             _DetailRow(label: 'البريد الإلكتروني', value: user.email),
             _DetailRow(
               label: 'الرصيد',
@@ -633,7 +694,7 @@ class _UserDetailModal extends StatelessWidget {
                 value:
                     '${user.createdAt!.day}/${user.createdAt!.month}/${user.createdAt!.year}',
               ),
-            SizedBox(height: 8.h),
+            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -649,17 +710,17 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 130.w,
+            width: 130,
             child: Text(
               label,
               style: TextStyle(
                 color: AppTheme.textMuted,
-                fontSize: 12.sp,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -667,7 +728,7 @@ class _DetailRow extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: TextStyle(color: AppTheme.textPrimary, fontSize: 13.sp),
+              style: TextStyle(color: AppTheme.textPrimary, fontSize: 13),
             ),
           ),
         ],
@@ -753,49 +814,71 @@ class _UserStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          color: AppTheme.card,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.cardBorder),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38.w,
-              height: 38.w,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: color, size: 18.sp),
+      child: _UserStatCardRaw(
+          label: label, value: value, icon: icon, color: color),
+    );
+  }
+}
+
+/// Raw card without the outer Expanded — used when caller provides its own Expanded.
+class _UserStatCardRaw extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+  const _UserStatCardRaw({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.card,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            SizedBox(width: 12.w),
-            Column(
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   value,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppTheme.textPrimary,
-                    fontSize: 20.sp,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   label,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppTheme.textSecondary,
-                    fontSize: 11.sp,
+                    fontSize: 11,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -832,12 +915,12 @@ class _PaginationBar extends StatelessWidget {
     final pageCount = (totalPages - pageStart).clamp(0, 5);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           Text(
             totalItems > 0 ? '$start–$end of $totalItems' : 'لا نتائج',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.sp),
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
           ),
           const Spacer(),
           Row(

@@ -24,7 +24,7 @@ class _MainLayoutState extends State<MainLayout> {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
-    final isMobile = w < 768;
+    final isMobile = w < 900;
 
     return BlocProvider(
       create: (_) => sl<AuthCubit>(),
@@ -60,7 +60,13 @@ class _MainLayoutState extends State<MainLayout> {
               // ── Main Column ────────────────────────────────────────────
               Expanded(
                 child: Column(children: [
-                  _TopBar(isMobile: isMobile),
+                  _TopBar(
+                    isMobile: isMobile,
+                    onDesktopToggle: isMobile
+                        ? null
+                        : () => setState(
+                            () => _sidebarCollapsed = !_sidebarCollapsed),
+                  ),
                   Expanded(
                     child: widget.child,
                   ),
@@ -78,7 +84,8 @@ class _MainLayoutState extends State<MainLayout> {
 
 class _TopBar extends StatelessWidget {
   final bool isMobile;
-  const _TopBar({required this.isMobile});
+  final VoidCallback? onDesktopToggle;
+  const _TopBar({required this.isMobile, this.onDesktopToggle});
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +102,9 @@ class _TopBar extends StatelessWidget {
         // Sidebar trigger
         _IconBtn(
           icon: Icons.menu_rounded,
-          onTap: () => isMobile
-              ? Scaffold.of(context).openDrawer()
-              : null, // desktop toggle handled by parent
+          onTap: isMobile
+              ? () => Scaffold.of(context).openDrawer()
+              : onDesktopToggle,
         ),
         // Separator (desktop only)
         if (!isMobile) ...[

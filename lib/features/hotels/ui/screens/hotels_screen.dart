@@ -80,7 +80,7 @@ class _HotelsView extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: 24.h),
+              const SizedBox(height: 24),
               Expanded(
                 child: BlocBuilder<HotelsCubit, HotelsState>(
                   builder: (context, state) {

@@ -32,6 +32,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.image,
       withData: true,
+      allowMultiple: true,  // ← ده اللي كان ناقص
     );
     if (result != null && result.files.isNotEmpty) {
       final file = result.files.first;
@@ -56,7 +57,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
         Text(widget.label,
             style: TextStyle(
                 color: AppTheme.textSecondary,
-                fontSize: 13.sp,
+                fontSize: 13,
                 fontWeight: FontWeight.w500)),
         SizedBox(height: 8.h),
         InkWell(
@@ -64,7 +65,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
           borderRadius: BorderRadius.circular(8),
           child: Container(
             width: double.infinity,
-            height: widget.height.h,
+            height: widget.height,
             decoration: BoxDecoration(
               color: AppTheme.surface,
               borderRadius: BorderRadius.circular(8),
@@ -81,7 +82,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
         if (_pickedName != null) ...[
           SizedBox(height: 6.h),
           Text(_pickedName!,
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 11.sp),
+              style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
               overflow: TextOverflow.ellipsis),
         ],
       ],
@@ -142,14 +143,14 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(Icons.cloud_upload_outlined,
-            color: AppTheme.textMuted, size: 28.sp),
+            color: AppTheme.textMuted, size: 28),
         SizedBox(height: 8.h),
         Text('Click to upload image',
             style: TextStyle(
-                color: AppTheme.textSecondary, fontSize: 13.sp)),
+                color: AppTheme.textSecondary, fontSize: 13)),
         SizedBox(height: 4.h),
         Text('PNG, JPG, WEBP',
-            style: TextStyle(color: AppTheme.textMuted, fontSize: 11.sp)),
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 11)),
       ],
     );
   }
@@ -233,16 +234,16 @@ class _MultiImagePickerWidgetState extends State<MultiImagePickerWidget> {
             Text(widget.label,
                 style: TextStyle(
                     color: AppTheme.textSecondary,
-                    fontSize: 13.sp,
+                    fontSize: 13,
                     fontWeight: FontWeight.w500)),
             const Spacer(),
             TextButton.icon(
               onPressed: _pickImages,
               icon: Icon(Icons.add_photo_alternate_outlined,
-                  size: 16.sp, color: AppTheme.primary),
+                  size: 16, color: AppTheme.primary),
               label: Text('Add Images',
                   style:
-                      TextStyle(color: AppTheme.primary, fontSize: 12.sp)),
+                      TextStyle(color: AppTheme.primary, fontSize: 12)),
             ),
           ],
         ),
@@ -258,7 +259,7 @@ class _MultiImagePickerWidgetState extends State<MultiImagePickerWidget> {
             child: Center(
               child: Text('No images added',
                   style: TextStyle(
-                      color: AppTheme.textMuted, fontSize: 12.sp)),
+                      color: AppTheme.textMuted, fontSize: 12)),
             ),
           )
         else
@@ -267,16 +268,16 @@ class _MultiImagePickerWidgetState extends State<MultiImagePickerWidget> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: all.length,
-              separatorBuilder: (_, __) => SizedBox(width: 8.w),
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final item = all[i];
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: item.bytes != null
                       ? Image.memory(item.bytes!,
-                          width: 80.w, height: 80.h, fit: BoxFit.cover)
+                          width: 80, height: 80.h, fit: BoxFit.cover)
                       : Image.network(item.url!,
-                          width: 80.w, height: 80.h, fit: BoxFit.cover),
+                          width: 80, height: 80.h, fit: BoxFit.cover),
                 );
               },
             ),
