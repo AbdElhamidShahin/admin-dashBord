@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:typed_data';
+// ignore: avoid_web_libraries_in_flutter
+import 'dart:html' as html;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,7 +35,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.image,
       withData: true,
-      allowMultiple: true,  // ← ده اللي كان ناقص
+      allowMultiple: true, // ← ده اللي كان ناقص
     );
     if (result != null && result.files.isNotEmpty) {
       final file = result.files.first;
@@ -54,11 +57,14 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.label,
-            style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 13,
-                fontWeight: FontWeight.w500)),
+        Text(
+          widget.label,
+          style: TextStyle(
+            color: AppTheme.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         SizedBox(height: 8.h),
         InkWell(
           onTap: _pickImage,
@@ -81,9 +87,11 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
         ),
         if (_pickedName != null) ...[
           SizedBox(height: 6.h),
-          Text(_pickedName!,
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
-              overflow: TextOverflow.ellipsis),
+          Text(
+            _pickedName!,
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ],
     );
@@ -105,10 +113,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
           Positioned(
             top: 8,
             right: 8,
-            child: _OverlayButton(
-              icon: Icons.edit,
-              onTap: _pickImage,
-            ),
+            child: _OverlayButton(icon: Icons.edit, onTap: _pickImage),
           ),
         ],
       );
@@ -129,10 +134,7 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
         Positioned(
           top: 8,
           right: 8,
-          child: _OverlayButton(
-            icon: Icons.edit,
-            onTap: _pickImage,
-          ),
+          child: _OverlayButton(icon: Icons.edit, onTap: _pickImage),
         ),
       ],
     );
@@ -142,15 +144,17 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.cloud_upload_outlined,
-            color: AppTheme.textMuted, size: 28),
+        Icon(Icons.cloud_upload_outlined, color: AppTheme.textMuted, size: 28),
         SizedBox(height: 8.h),
-        Text('Click to upload image',
-            style: TextStyle(
-                color: AppTheme.textSecondary, fontSize: 13)),
+        Text(
+          'Click to upload image',
+          style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+        ),
         SizedBox(height: 4.h),
-        Text('PNG, JPG, WEBP',
-            style: TextStyle(color: AppTheme.textMuted, fontSize: 11)),
+        Text(
+          'PNG, JPG, WEBP',
+          style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+        ),
       ],
     );
   }
@@ -182,7 +186,8 @@ class _OverlayButton extends StatelessWidget {
 class MultiImagePickerWidget extends StatefulWidget {
   final String label;
   final List<String> existingUrls;
-  final void Function(List<Uint8List> bytesList, List<String> extensions) onImagesPicked;
+  final void Function(List<Uint8List> bytesList, List<String> extensions)
+  onImagesPicked;
 
   const MultiImagePickerWidget({
     super.key,
@@ -200,23 +205,36 @@ class _MultiImagePickerWidgetState extends State<MultiImagePickerWidget> {
   List<String> _pickedExtensions = [];
 
   Future<void> _pickImages() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+    final input = html.FileUploadInputElement()
+      ..accept = 'image/*'
+      ..multiple = true;
 
-    if (result != null && result.files.isNotEmpty) {
-      final bytes = <Uint8List>[];
-      final exts = <String>[];
-      for (final file in result.files) {
-        if (file.bytes != null) {
-          bytes.add(file.bytes!);
-          exts.add(file.extension ?? 'jpg');
-        }
-      }
-      setState(() {
-        _pickedBytesList = bytes;
-        _pickedExtensions = exts;
+    input.click();
+
+    await input.onChange.first;
+
+    if (input.files == null || input.files!.isEmpty) return;
+
+    final bytes = <Uint8List>[];
+    final exts = <String>[];
+
+    for (final file in input.files!) {
+      final completer = Completer<Uint8List>();
+      final reader = html.FileReader();
+      reader.readAsArrayBuffer(file);
+      reader.onLoad.listen((_) {
+        completer.complete(Uint8List.fromList(reader.result as List<int>));
       });
-      widget.onImagesPicked(bytes, exts);
+      final data = await completer.future;
+      bytes.add(data);
+      exts.add(file.name.split('.').last);
     }
+
+    setState(() {
+      _pickedBytesList = bytes;
+      _pickedExtensions = exts;
+    });
+    widget.onImagesPicked(bytes, exts);
   }
 
   @override
@@ -231,19 +249,26 @@ class _MultiImagePickerWidgetState extends State<MultiImagePickerWidget> {
       children: [
         Row(
           children: [
-            Text(widget.label,
-                style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500)),
+            Text(
+              widget.label,
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             const Spacer(),
             TextButton.icon(
               onPressed: _pickImages,
-              icon: Icon(Icons.add_photo_alternate_outlined,
-                  size: 16, color: AppTheme.primary),
-              label: Text('Add Images',
-                  style:
-                      TextStyle(color: AppTheme.primary, fontSize: 12)),
+              icon: Icon(
+                Icons.add_photo_alternate_outlined,
+                size: 16,
+                color: AppTheme.primary,
+              ),
+              label: Text(
+                'Add Images',
+                style: TextStyle(color: AppTheme.primary, fontSize: 12),
+              ),
             ),
           ],
         ),
@@ -257,9 +282,10 @@ class _MultiImagePickerWidgetState extends State<MultiImagePickerWidget> {
               border: Border.all(color: AppTheme.cardBorder),
             ),
             child: Center(
-              child: Text('No images added',
-                  style: TextStyle(
-                      color: AppTheme.textMuted, fontSize: 12)),
+              child: Text(
+                'No images added',
+                style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+              ),
             ),
           )
         else
@@ -274,10 +300,18 @@ class _MultiImagePickerWidgetState extends State<MultiImagePickerWidget> {
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: item.bytes != null
-                      ? Image.memory(item.bytes!,
-                          width: 80, height: 80.h, fit: BoxFit.cover)
-                      : Image.network(item.url!,
-                          width: 80, height: 80.h, fit: BoxFit.cover),
+                      ? Image.memory(
+                          item.bytes!,
+                          width: 80,
+                          height: 80.h,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.network(
+                          item.url!,
+                          width: 80,
+                          height: 80.h,
+                          fit: BoxFit.cover,
+                        ),
                 );
               },
             ),

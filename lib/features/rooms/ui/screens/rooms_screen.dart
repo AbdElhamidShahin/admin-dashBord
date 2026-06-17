@@ -47,102 +47,115 @@ class _RoomsView extends StatelessWidget {
     return BlocListener<RoomsCubit, RoomsState>(
       listener: (context, state) {
         if (state is RoomActionSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(state.message),
-            backgroundColor: AppTheme.accent,
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppTheme.accent,
+            ),
+          );
         } else if (state is RoomActionError) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(state.message),
-            backgroundColor: AppTheme.error,
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppTheme.error,
+            ),
+          );
         }
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Header ──────────────────────────────────────────────────
-            BlocBuilder<HotelsCubit, HotelsState>(
-              builder: (context, hotelsState) {
-                final hotels = _getHotels(hotelsState);
-                return PageHeader(
-                  eyebrow: 'Inventory',
-                  title: 'الغرف',
-                  subtitle: 'جميع الغرف في عقاراتك مع التوفر المباشر.',
-                  action: AppButton(
-                    label: 'إضافة غرفة',
-                    icon: Icons.add,
-                    onPressed: () => _showForm(context, hotels),
-                  ),
-                );
-              },
-            ),
-            SizedBox(height: 20.h),
-
-            // ── Table ────────────────────────────────────────────────────
-            Expanded(
-              child: BlocBuilder<RoomsCubit, RoomsState>(
-                builder: (context, state) {
-                  if (state is RoomsLoading) {
-                    return const Center(
-                        child: CircularProgressIndicator(
-                            color: AppTheme.primary));
-                  }
-                  if (state is RoomsError) {
-                    return EmptyState(
-                      message: state.message,
-                      icon: Icons.error_outline,
-                      actionLabel: 'Retry',
-                      onAction: () =>
-                          context.read<RoomsCubit>().loadRooms(),
-                    );
-                  }
-                  final rooms = _getRooms(state);
-                  if (rooms.isEmpty) {
-                    return EmptyState(
-                      message: 'No rooms found. Add your first room!',
-                      icon: Icons.bed_rounded,
-                      actionLabel: 'إضافة غرفة',
-                      onAction: () {
-                        final hotels =
-                        _getHotels(context.read<HotelsCubit>().state);
-                        _showForm(context, hotels);
-                      },
-                    );
-                  }
-                  return Stack(
-                    children: [
-                      BlocBuilder<HotelsCubit, HotelsState>(
-                        builder: (context, hotelsState) {
-                          final hotels = _getHotels(hotelsState);
-                          return _RoomsTable(
-                            rooms: rooms,
-                            hotels: hotels,
-                            onEdit: (r) =>
-                                _showForm(context, hotels, room: r),
-                            onDelete: (r) async {
-                              final confirm =
-                              await showDeleteConfirmDialog(
-                                  context, r.name);
-                              if (confirm == true && context.mounted) {
-                                context
-                                    .read<RoomsCubit>()
-                                    .deleteRoom(r.id);
-                              }
-                            },
-                          );
-                        },
+        // تغيير الـ Column إلى SingleChildScrollView رأسي لحماية الشاشة بالكامل من الـ Overflow
+        body: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: 24.h), // مساحة أمان سفلية
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Header ──────────────────────────────────────────────────
+                BlocBuilder<HotelsCubit, HotelsState>(
+                  builder: (context, hotelsState) {
+                    final hotels = _getHotels(hotelsState);
+                    return PageHeader(
+                      eyebrow: 'Inventory',
+                      title: 'الغرف',
+                      subtitle: 'جميع الغرف في عقاراتك مع التوفر المباشر.',
+                      action: AppButton(
+                        label: 'إضافة غرفة',
+                        icon: Icons.add,
+                        onPressed: () => _showForm(context, hotels),
                       ),
-                      if (state is RoomActionLoading)
-                        const LoadingOverlay(),
-                    ],
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
+                SizedBox(height: 20.h),
+
+                // ── Table ────────────────────────────────────────────────────
+                // تم إزالة الـ Expanded هنا لأن الأب أصبح Scrollable رأسيًا
+                BlocBuilder<RoomsCubit, RoomsState>(
+                  builder: (context, state) {
+                    if (state is RoomsLoading) {
+                      return SizedBox(
+                        height: 300.h,
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: AppTheme.primary,
+                          ),
+                        ),
+                      );
+                    }
+                    if (state is RoomsError) {
+                      return EmptyState(
+                        message: state.message,
+                        icon: Icons.error_outline,
+                        actionLabel: 'Retry',
+                        onAction: () => context.read<RoomsCubit>().loadRooms(),
+                      );
+                    }
+                    final rooms = _getRooms(state);
+                    if (rooms.isEmpty) {
+                      return EmptyState(
+                        message: 'No rooms found. Add your first room!',
+                        icon: Icons.bed_rounded,
+                        actionLabel: 'إضافة غرفة',
+                        onAction: () {
+                          final hotels = _getHotels(
+                            context.read<HotelsCubit>().state,
+                          );
+                          _showForm(context, hotels);
+                        },
+                      );
+                    }
+                    return Stack(
+                      children: [
+                        BlocBuilder<HotelsCubit, HotelsState>(
+                          builder: (context, hotelsState) {
+                            final hotels = _getHotels(hotelsState);
+                            return _RoomsTable(
+                              rooms: rooms,
+                              hotels: hotels,
+                              onEdit: (r) =>
+                                  _showForm(context, hotels, room: r),
+                              onDelete: (r) async {
+                                final confirm = await showDeleteConfirmDialog(
+                                  context,
+                                  r.name,
+                                );
+                                if (confirm == true && context.mounted) {
+                                  context.read<RoomsCubit>().deleteRoom(r.id);
+                                }
+                              },
+                            );
+                          },
+                        ),
+                        if (state is RoomActionLoading) const LoadingOverlay(),
+                      ],
+                    );
+                  },
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -203,8 +216,7 @@ class _RoomsTable extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Text(
               '${rooms.length} rooms',
-              style: TextStyle(
-                  color: AppTheme.textSecondary, fontSize: 13.sp),
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13.sp),
             ),
           ),
           const Divider(height: 1, color: AppTheme.cardBorder),
@@ -216,15 +228,15 @@ class _RoomsTable extends StatelessWidget {
               width: _totalWidth,
               child: Table(
                 columnWidths: const {
-                  0: FixedColumnWidth(56),   // صورة
-                  1: FixedColumnWidth(160),  // اسم
-                  2: FixedColumnWidth(160),  // فندق
-                  3: FixedColumnWidth(70),   // سعة
-                  4: FixedColumnWidth(100),  // نوع سرير
-                  5: FixedColumnWidth(90),   // سعر
-                  6: FixedColumnWidth(90),   // خصم
-                  7: FixedColumnWidth(120),  // توفر
-                  8: FixedColumnWidth(100),  // إجراءات
+                  0: FixedColumnWidth(56), // صورة
+                  1: FixedColumnWidth(160), // اسم
+                  2: FixedColumnWidth(160), // فندق
+                  3: FixedColumnWidth(70), // سعة
+                  4: FixedColumnWidth(100), // نوع سرير
+                  5: FixedColumnWidth(90), // سعر
+                  6: FixedColumnWidth(90), // خصم
+                  7: FixedColumnWidth(120), // توفر
+                  8: FixedColumnWidth(100), // إجراءات
                 },
                 children: [
                   _buildHeader(),
@@ -253,19 +265,20 @@ class _RoomsTable extends StatelessWidget {
     return TableRow(
       decoration: const BoxDecoration(color: AppTheme.surface),
       children: headers
-          .map((l) => Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: 12, vertical: 12),
-        child: Text(
-          l,
-          style: const TextStyle(
-            color: AppTheme.textMuted,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ))
+          .map(
+            (l) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Text(
+                l,
+                style: const TextStyle(
+                  color: AppTheme.textMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -273,7 +286,8 @@ class _RoomsTable extends StatelessWidget {
   TableRow _buildRow(BuildContext context, Room r) {
     return TableRow(
       decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppTheme.divider))),
+        border: Border(top: BorderSide(color: AppTheme.divider)),
+      ),
       children: [
         // صورة
         Padding(
@@ -287,21 +301,20 @@ class _RoomsTable extends StatelessWidget {
         ),
         // اسم
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Text(
             r.name,
             style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontWeight: FontWeight.w500),
+              color: AppTheme.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
         // فندق
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Text(
             _hotelName(r.hotelId),
             style: const TextStyle(color: AppTheme.textSecondary),
@@ -311,8 +324,7 @@ class _RoomsTable extends StatelessWidget {
         ),
         // سعة
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Text(
             '${r.capacity}',
             style: const TextStyle(color: AppTheme.textSecondary),
@@ -320,8 +332,7 @@ class _RoomsTable extends StatelessWidget {
         ),
         // نوع سرير
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Text(
             r.bedType ?? '—',
             style: const TextStyle(color: AppTheme.textSecondary),
@@ -330,19 +341,18 @@ class _RoomsTable extends StatelessWidget {
         ),
         // سعر
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Text(
             r.price != null ? '\$${r.price!.toStringAsFixed(0)}' : '—',
             style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontWeight: FontWeight.w500),
+              color: AppTheme.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         // خصم
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Text(
             r.discountPrice != null
                 ? '\$${r.discountPrice!.toStringAsFixed(0)}'
@@ -352,30 +362,35 @@ class _RoomsTable extends StatelessWidget {
         ),
         // توفر
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: StatusBadge.fromStatus(
-              r.isAvailable ? 'available' : 'maintenance'),
+            r.isAvailable ? 'available' : 'maintenance',
+          ),
         ),
         // إجراءات
         Padding(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
                 onPressed: () => onEdit(r),
-                icon: const Icon(Icons.edit_outlined,
-                    color: AppTheme.primary, size: 18),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  color: AppTheme.primary,
+                  size: 18,
+                ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),
               const SizedBox(width: 12),
               IconButton(
                 onPressed: () => onDelete(r),
-                icon: const Icon(Icons.delete_outline,
-                    color: AppTheme.error, size: 18),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: AppTheme.error,
+                  size: 18,
+                ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),
@@ -421,15 +436,17 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
   void initState() {
     super.initState();
     final r = widget.room;
-    _nameCtrl     = TextEditingController(text: r?.name ?? '');
+    _nameCtrl = TextEditingController(text: r?.name ?? '');
     _capacityCtrl = TextEditingController(text: r?.capacity.toString() ?? '2');
-    _bedTypeCtrl  = TextEditingController(text: r?.bedType ?? '');
-    _areaCtrl     = TextEditingController(text: r?.area?.toString() ?? '');
-    _priceCtrl    = TextEditingController(text: r?.price?.toString() ?? '');
+    _bedTypeCtrl = TextEditingController(text: r?.bedType ?? '');
+    _areaCtrl = TextEditingController(text: r?.area?.toString() ?? '');
+    _priceCtrl = TextEditingController(text: r?.price?.toString() ?? '');
     _discountCtrl = TextEditingController(
-        text: r?.discountPrice?.toString() ?? '');
-    _vrCtrl       = TextEditingController(text: r?.vrUrl ?? '');
-    _selectedHotelId = r?.hotelId ??
+      text: r?.discountPrice?.toString() ?? '',
+    );
+    _vrCtrl = TextEditingController(text: r?.vrUrl ?? '');
+    _selectedHotelId =
+        r?.hotelId ??
         (widget.hotels.isNotEmpty ? widget.hotels.first.id : null);
     _isAvailable = r?.isAvailable ?? true;
   }
@@ -437,8 +454,13 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
   @override
   void dispose() {
     for (final c in [
-      _nameCtrl, _capacityCtrl, _bedTypeCtrl, _areaCtrl,
-      _priceCtrl, _discountCtrl, _vrCtrl,
+      _nameCtrl,
+      _capacityCtrl,
+      _bedTypeCtrl,
+      _areaCtrl,
+      _priceCtrl,
+      _discountCtrl,
+      _vrCtrl,
     ]) {
       c.dispose();
     }
@@ -467,10 +489,12 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
         mainImageBytes: _mainImageBytes,
         mainImageExtension: _mainImageExt,
         existingMainImage: widget.room!.mainImage,
-        newGalleryBytesList:
-        _galleryBytesList.isEmpty ? null : _galleryBytesList,
-        newGalleryExtensions:
-        _galleryExtensions.isEmpty ? null : _galleryExtensions,
+        newGalleryBytesList: _galleryBytesList.isEmpty
+            ? null
+            : _galleryBytesList,
+        newGalleryExtensions: _galleryExtensions.isEmpty
+            ? null
+            : _galleryExtensions,
         existingGallery: widget.room!.gallery,
       );
     } else {
@@ -487,10 +511,10 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
         vrUrl: _vrCtrl.text.trim().isEmpty ? null : _vrCtrl.text.trim(),
         mainImageBytes: _mainImageBytes,
         mainImageExtension: _mainImageExt,
-        galleryBytesList:
-        _galleryBytesList.isEmpty ? null : _galleryBytesList,
-        galleryExtensions:
-        _galleryExtensions.isEmpty ? null : _galleryExtensions,
+        galleryBytesList: _galleryBytesList.isEmpty ? null : _galleryBytesList,
+        galleryExtensions: _galleryExtensions.isEmpty
+            ? null
+            : _galleryExtensions,
       );
     }
     Navigator.of(context).pop();
@@ -500,115 +524,123 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: AppTheme.card,
-      insetPadding:
-      EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         side: const BorderSide(color: AppTheme.border),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 580.w, maxHeight: 680.h),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          // ── Header ────────────────────────────────────────────────────
-          Padding(
-            padding: EdgeInsets.fromLTRB(24.w, 20.h, 12.w, 0),
-            child: Row(children: [
-              Container(
-                width: 36.w,
-                height: 36.h,
-                decoration: BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  borderRadius:
-                  BorderRadius.circular(AppTheme.radiusLarge),
-                ),
-                child: Icon(Icons.bed_rounded,
-                    color: AppTheme.textOnPrimary, size: 18.sp),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _isEdit ? 'تعديل الغرفة' : 'إضافة غرفة جديدة',
-                        style: TextStyle(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // ── Header ────────────────────────────────────────────────────
+            Padding(
+              padding: EdgeInsets.fromLTRB(24.w, 20.h, 12.w, 0),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36.w,
+                    height: 36.h,
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.primaryGradient,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+                    ),
+                    child: Icon(
+                      Icons.bed_rounded,
+                      color: AppTheme.textOnPrimary,
+                      size: 18.sp,
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _isEdit ? 'تعديل الغرفة' : 'إضافة غرفة جديدة',
+                          style: TextStyle(
                             color: AppTheme.textPrimary,
                             fontSize: 16.sp,
-                            fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        _isEdit
-                            ? 'تعديل بيانات الغرفة الحالية'
-                            : 'أضف غرفة جديدة للفندق',
-                        style: TextStyle(
-                            color: AppTheme.textMuted, fontSize: 12.sp),
-                      ),
-                    ]),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon:
-                const Icon(Icons.close, color: AppTheme.textMuted),
-              ),
-            ]),
-          ),
-          Divider(height: 20.h, color: AppTheme.border),
-
-          // ── Form ──────────────────────────────────────────────────────
-          Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 4.h),
-
-                    // الفندق
-                    _lbl('الفندق *'),
-                    SizedBox(height: 8.h),
-                    DropdownButtonFormField<String>(
-                      value: _selectedHotelId,
-                      decoration: const InputDecoration(
-                        hintText: 'اختر الفندق',
-                        prefixIcon:
-                        Icon(Icons.hotel_rounded, size: 18),
-                      ),
-                      items: widget.hotels
-                          .map((h) => DropdownMenuItem(
-                          value: h.id, child: Text(h.name)))
-                          .toList(),
-                      onChanged: (v) =>
-                          setState(() => _selectedHotelId = v),
-                      validator: (v) =>
-                      v == null ? 'يرجى اختيار الفندق' : null,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          _isEdit
+                              ? 'تعديل بيانات الغرفة الحالية'
+                              : 'أضف غرفة جديدة للفندق',
+                          style: TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 16.h),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close, color: AppTheme.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 20.h, color: AppTheme.border),
 
-                    // اسم الغرفة
-                    _lbl('اسم الغرفة *'),
-                    SizedBox(height: 8.h),
-                    TextFormField(
-                      controller: _nameCtrl,
-                      decoration: const InputDecoration(
-                        hintText: 'مثال: #201 · جناح المحيط',
-                        prefixIcon:
-                        Icon(Icons.bed_outlined, size: 18),
+            // ── Form ──────────────────────────────────────────────────────
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 4.h),
+
+                      // الفندق
+                      _lbl('الفندق *'),
+                      SizedBox(height: 8.h),
+                      DropdownButtonFormField<String>(
+                        value: _selectedHotelId,
+                        decoration: const InputDecoration(
+                          hintText: 'اختر الفندق',
+                          prefixIcon: Icon(Icons.hotel_rounded, size: 18),
+                        ),
+                        items: widget.hotels
+                            .map(
+                              (h) => DropdownMenuItem(
+                                value: h.id,
+                                child: Text(h.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) => setState(() => _selectedHotelId = v),
+                        validator: (v) =>
+                            v == null ? 'يرجى اختيار الفندق' : null,
                       ),
-                      validator: (v) =>
-                      (v == null || v.trim().isEmpty)
-                          ? 'اسم الغرفة مطلوب'
-                          : null,
-                    ),
-                    SizedBox(height: 16.h),
+                      SizedBox(height: 16.h),
 
-                    // السعة + نوع السرير
-                    Row(children: [
-                      Expanded(
-                          child: Column(
-                              crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                      // اسم الغرفة
+                      _lbl('اسم الغرفة *'),
+                      SizedBox(height: 8.h),
+                      TextFormField(
+                        controller: _nameCtrl,
+                        decoration: const InputDecoration(
+                          hintText: 'مثال: #201 · جناح المحيط',
+                          prefixIcon: Icon(Icons.bed_outlined, size: 18),
+                        ),
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'اسم الغرفة مطلوب'
+                            : null,
+                      ),
+                      SizedBox(height: 16.h),
+
+                      // السعة + نوع السرير
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _lbl('عدد النزلاء *'),
                                 SizedBox(height: 8.h),
@@ -618,21 +650,22 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
                                   decoration: const InputDecoration(
                                     hintText: '2',
                                     prefixIcon: Icon(
-                                        Icons.people_outline,
-                                        size: 18),
+                                      Icons.people_outline,
+                                      size: 18,
+                                    ),
                                   ),
                                   validator: (v) =>
-                                  (v == null ||
-                                      int.tryParse(v) == null)
+                                      (v == null || int.tryParse(v) == null)
                                       ? 'رقم صحيح'
                                       : null,
                                 ),
-                              ])),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                          child: Column(
-                              crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _lbl('نوع السرير'),
                                 SizedBox(height: 8.h),
@@ -641,137 +674,152 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
                                   decoration: const InputDecoration(
                                     hintText: 'King / Twin / Double',
                                     prefixIcon: Icon(
-                                        Icons.king_bed_outlined,
-                                        size: 18),
+                                      Icons.king_bed_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
-                              ])),
-                    ]),
-                    SizedBox(height: 16.h),
-
-                    // السعر + الخصم + المساحة
-                    // ✅ على موبايل نرصهم فوق بعض
-                    LayoutBuilder(builder: (ctx, constraints) {
-                      final isNarrow = constraints.maxWidth < 420;
-                      if (isNarrow) {
-                        return Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                          children: [
-                            _priceField(),
-                            SizedBox(height: 12.h),
-                            _discountField(),
-                            SizedBox(height: 12.h),
-                            _areaField(),
-                          ],
-                        );
-                      }
-                      return Row(children: [
-                        Expanded(child: _priceField()),
-                        SizedBox(width: 12.w),
-                        Expanded(child: _discountField()),
-                        SizedBox(width: 12.w),
-                        Expanded(child: _areaField()),
-                      ]);
-                    }),
-                    SizedBox(height: 16.h),
-
-                    // صورة رئيسية
-                    _lbl('الصورة الرئيسية'),
-                    SizedBox(height: 8.h),
-                    ImagePickerWidget(
-                      label: 'اختر صورة رئيسية للغرفة',
-                      existingUrl: widget.room?.mainImage,
-                      onImagePicked: (bytes, ext) => setState(() {
-                        _mainImageBytes = bytes;
-                        _mainImageExt = ext;
-                      }),
-                    ),
-                    SizedBox(height: 16.h),
-
-                    // معرض صور
-                    _lbl('معرض صور إضافية'),
-                    SizedBox(height: 8.h),
-                    MultiImagePickerWidget(
-                      label: 'اختر صوراً إضافية (اختياري)',
-                      existingUrls: widget.room?.gallery ?? [],
-                      onImagesPicked: (bytes, exts) => setState(() {
-                        _galleryBytesList = bytes;
-                        _galleryExtensions = exts;
-                      }),
-                    ),
-                    SizedBox(height: 16.h),
-
-                    // رابط VR
-                    _lbl('رابط جولة VR (اختياري)'),
-                    SizedBox(height: 8.h),
-                    TextFormField(
-                      controller: _vrCtrl,
-                      decoration: const InputDecoration(
-                        hintText: 'https://my360tour.com/...',
-                        prefixIcon:
-                        Icon(Icons.vrpano_outlined, size: 18),
-                      ),
-                    ),
-
-                    // التوفر (تعديل فقط)
-                    if (_isEdit) ...[
-                      SizedBox(height: 16.h),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 14.w, vertical: 10.h),
-                        decoration: BoxDecoration(
-                          color: AppTheme.backgroundAlt,
-                          borderRadius: BorderRadius.circular(
-                              AppTheme.radiusMedium),
-                          border:
-                          Border.all(color: AppTheme.border),
-                        ),
-                        child: Row(children: [
-                          Icon(Icons.info_outline,
-                              size: 16.sp,
-                              color: AppTheme.textMuted),
-                          SizedBox(width: 8.w),
-                          Text('حالة التوفر',
-                              style: const TextStyle(
-                                  color: AppTheme.textPrimary,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500)),
-                          const Spacer(),
-                          Text(
-                            _isAvailable ? 'متاحة' : 'غير متاحة',
-                            style: TextStyle(
-                              color: _isAvailable
-                                  ? AppTheme.success
-                                  : AppTheme.textMuted,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                              ],
                             ),
                           ),
-                          SizedBox(width: 8.w),
-                          Switch(
-                            value: _isAvailable,
-                            onChanged: (v) =>
-                                setState(() => _isAvailable = v),
-                            activeColor: AppTheme.success,
-                          ),
-                        ]),
+                        ],
                       ),
+                      SizedBox(height: 16.h),
+
+                      // السعر + الخصم + المساحة
+                      // ✅ على موبايل نرصهم فوق بعض
+                      LayoutBuilder(
+                        builder: (ctx, constraints) {
+                          final isNarrow = constraints.maxWidth < 420;
+                          if (isNarrow) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _priceField(),
+                                SizedBox(height: 12.h),
+                                _discountField(),
+                                SizedBox(height: 12.h),
+                                _areaField(),
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Expanded(child: _priceField()),
+                              SizedBox(width: 12.w),
+                              Expanded(child: _discountField()),
+                              SizedBox(width: 12.w),
+                              Expanded(child: _areaField()),
+                            ],
+                          );
+                        },
+                      ),
+                      SizedBox(height: 16.h),
+
+                      // صورة رئيسية
+                      _lbl('الصورة الرئيسية'),
+                      SizedBox(height: 8.h),
+                      ImagePickerWidget(
+                        label: 'اختر صورة رئيسية للغرفة',
+                        existingUrl: widget.room?.mainImage,
+                        onImagePicked: (bytes, ext) => setState(() {
+                          _mainImageBytes = bytes;
+                          _mainImageExt = ext;
+                        }),
+                      ),
+                      SizedBox(height: 16.h),
+
+                      // معرض صور
+                      _lbl('معرض صور إضافية'),
+                      SizedBox(height: 8.h),
+                      MultiImagePickerWidget(
+                        label: 'اختر صوراً إضافية (اختياري)',
+                        existingUrls: widget.room?.gallery ?? [],
+                        onImagesPicked: (bytes, exts) => setState(() {
+                          _galleryBytesList = bytes;
+                          _galleryExtensions = exts;
+                        }),
+                      ),
+                      SizedBox(height: 16.h),
+
+                      // رابط VR
+                      _lbl('رابط جولة VR (اختياري)'),
+                      SizedBox(height: 8.h),
+                      TextFormField(
+                        controller: _vrCtrl,
+                        decoration: const InputDecoration(
+                          hintText: 'https://my360tour.com/...',
+                          prefixIcon: Icon(Icons.vrpano_outlined, size: 18),
+                        ),
+                      ),
+
+                      // التوفر (تعديل فقط)
+                      if (_isEdit) ...[
+                        SizedBox(height: 16.h),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 10.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.backgroundAlt,
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radiusMedium,
+                            ),
+                            border: Border.all(color: AppTheme.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                size: 16.sp,
+                                color: AppTheme.textMuted,
+                              ),
+                              SizedBox(width: 8.w),
+                              Text(
+                                'حالة التوفر',
+                                style: const TextStyle(
+                                  color: AppTheme.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _isAvailable ? 'متاحة' : 'غير متاحة',
+                                style: TextStyle(
+                                  color: _isAvailable
+                                      ? AppTheme.success
+                                      : AppTheme.textMuted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              Switch(
+                                value: _isAvailable,
+                                onChanged: (v) =>
+                                    setState(() => _isAvailable = v),
+                                activeColor: AppTheme.success,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: 20.h),
                     ],
-                    SizedBox(height: 20.h),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
 
-          // ── Actions ───────────────────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: AppTheme.border)),
-            ),
-            child: Row(
+            // ── Actions ───────────────────────────────────────────────────
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AppTheme.border)),
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
@@ -785,20 +833,28 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
                       backgroundColor: AppTheme.primary,
                       foregroundColor: AppTheme.textOnPrimary,
                       padding: EdgeInsets.symmetric(
-                          horizontal: 24.w, vertical: 11.h),
+                        horizontal: 24.w,
+                        vertical: 11.h,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              AppTheme.radiusLarge)),
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusLarge,
+                        ),
+                      ),
                     ),
                     child: Text(
                       _isEdit ? 'حفظ التعديلات' : 'إضافة الغرفة',
                       style: const TextStyle(
-                          fontWeight: FontWeight.w500, fontSize: 14),
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
-                ]),
-          ),
-        ]),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -812,14 +868,12 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
       SizedBox(height: 8.h),
       TextFormField(
         controller: _priceCtrl,
-        keyboardType:
-        const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: const InputDecoration(
           hintText: '150',
           prefixIcon: Icon(Icons.attach_money, size: 18),
           helperText: 'مطلوب',
-          helperStyle:
-          TextStyle(color: AppTheme.warning, fontSize: 11),
+          helperStyle: TextStyle(color: AppTheme.warning, fontSize: 11),
         ),
         validator: (v) {
           if (v == null || v.trim().isEmpty) return 'السعر مطلوب';
@@ -837,8 +891,7 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
       SizedBox(height: 8.h),
       TextFormField(
         controller: _discountCtrl,
-        keyboardType:
-        const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: const InputDecoration(
           hintText: '120',
           prefixIcon: Icon(Icons.discount_outlined, size: 18),
@@ -857,8 +910,7 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
         keyboardType: TextInputType.number,
         decoration: const InputDecoration(
           hintText: '45',
-          prefixIcon:
-          Icon(Icons.square_foot_outlined, size: 18),
+          prefixIcon: Icon(Icons.square_foot_outlined, size: 18),
         ),
       ),
     ],
@@ -867,8 +919,9 @@ class _RoomFormDialogState extends State<_RoomFormDialog> {
   Widget _lbl(String t) => Text(
     t,
     style: const TextStyle(
-        color: AppTheme.textPrimary,
-        fontSize: 13,
-        fontWeight: FontWeight.w500),
+      color: AppTheme.textPrimary,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    ),
   );
 }
