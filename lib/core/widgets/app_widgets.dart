@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:admin_dashboard/core/theme/app_theme.dart';
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  STAYLY SHARED WIDGETS
-// ═══════════════════════════════════════════════════════════════════════════════
-
-// ─── Page Header ──────────────────────────────────────────────────────────────
-/// Stayly-style page header: eyebrow + serif title + description + action button
 
 class PageHeader extends StatelessWidget {
   final String title;
@@ -26,7 +20,6 @@ class PageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 640;
-    // Use plain responsive values — .sp with 1440 designSize crushes fonts on mobile
     final titleFontSize = isMobile ? 24.0 : 34.0;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,8 +82,6 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-// ─── Primary Gradient Button ──────────────────────────────────────────────────
-/// Stayly primary CTA — deep teal gradient with glow shadow
 
 class AppButton extends StatelessWidget {
   final String label;
@@ -188,8 +179,6 @@ class AppButton extends StatelessWidget {
   }
 }
 
-// ─── Stat Card ────────────────────────────────────────────────────────────────
-/// Stayly metric card — white gradient card, serif value, icon tile
 
 class StatCard extends StatelessWidget {
   final String label;
@@ -322,8 +311,6 @@ class _ChangePill extends StatelessWidget {
   }
 }
 
-// ─── Status Badge ──────────────────────────────────────────────────────────────
-/// Pill badge with dot indicator — Stayly status system
 
 class StatusBadge extends StatelessWidget {
   final String label;
@@ -447,8 +434,6 @@ class StatusBadge extends StatelessWidget {
 
 enum _BadgeVariant { success, warning, error, primary, muted }
 
-// ─── Section Container ────────────────────────────────────────────────────────
-/// White card container with border + radius
 
 class SectionContainer extends StatelessWidget {
   final Widget child;
